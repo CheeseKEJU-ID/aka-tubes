@@ -129,3 +129,34 @@ Menggunakan fungsi rekursif `solve(i, j)` yang benar-benar memanggil dirinya sen
   URL: https://snap.stanford.edu/data/ego-Facebook.html  
   Sitasi: J. McAuley and J. Leskovec. *Learning to Discover Social Circles in Ego Networks*. NIPS, 2012. (4.039 nodes, 88.234 edges, 10 ego-networks).
 - **Catatan Transparansi Akademik:** Dataset Stanford SNAP `ego-Facebook` berisi topologi jaringan pertemanan (`nodes`, `edges`, `circles`), **bukan** riwayat log aktivitas pengguna (`POST`, `LIKE`, `COMMENT`, dll.). Aplikasi ini memisahkan secara jelas antara data manual pengguna, data impor CSV, data simulasi, dan data hasil transformasi graf (`BFS(seed) -> token[degree mod 6]`).
+
+---
+
+## 9. Deploy ke Vercel
+
+Proyek ini sudah dikonfigurasi melalui `vercel.json` dan `.gitignore` untuk deployment di Vercel (`vite` framework preset, output direktori `dist`).
+
+### Opsi A — Deploy via GitHub + Vercel Dashboard (Direkomendasikan)
+1. Commit dan push perubahan ke repositori GitHub (`origin/main`):
+   ```bash
+   git add .
+   git commit -m "Prepare project for Vercel deployment"
+   git push
+   ```
+2. Buka [Vercel Dashboard](https://vercel.com/new) dan pilih **Add New... → Project**.
+3. Import repositori GitHub `CheeseKEJU-ID/aka-tubes`.
+4. Pastikan pengaturan build sesuai `vercel.json`:
+   - **Framework Preset:** `Vite`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+5. Klik **Deploy**.
+
+### Opsi B — Deploy via Vercel CLI
+Pastikan Anda sudah login ke akun Vercel, lalu jalankan dari root proyek:
+```bash
+npx vercel
+```
+Untuk langsung deploy ke production:
+```bash
+npx vercel --prod
+```
