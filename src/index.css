@@ -3,20 +3,57 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --background: 45 18% 95%;        /* #F4F3EF warm archival paper */
+    --foreground: 220 8% 7%;         /* #111214 carbon ink */
+
+    --card: 0 0% 100%;               /* #FFFFFF clean instrumentation surface */
+    --card-foreground: 220 8% 7%;
+
+    --muted: 43 17% 90%;             /* #EAE8E1 stone recess */
+    --muted-foreground: 222 10% 33%; /* #4B505B graphite */
+
+    --primary: 222 75% 35%;          /* #163F9E Prussian Cobalt */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 43 17% 90%;
+    --secondary-foreground: 220 8% 10%;
+
+    --accent: 43 17% 90%;
+    --accent-foreground: 220 8% 7%;
+
+    --destructive: 0 74% 42%;        /* #B91C1C restrained crimson */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 44 13% 85%;            /* #DCDAD3 editorial hairline */
+    --border-strong: 220 8% 7%;      /* #111214 structural ink rule */
+    --input: 44 12% 81%;
+    --ring: 222 75% 35%;
+
+    --radius: 0.25rem;               /* 4px architectural corner */
+  }
+
   html {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #0b0d12;
-    color: #f1f5f9;
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: 'Manrope', 'IBM Plex Sans', system-ui, sans-serif;
   }
 
   code,
   pre,
   .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
   }
 }
 
@@ -24,33 +61,34 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle dark scrollbars */
+/* Restrained architectural scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0d12;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #242c3d;
-  border-radius: 9999px;
+  background: #c8c5bc;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #8d8a82;
 }
 
 @media print {
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #111214 !important;
   }
 
   aside,
   header,
+  nav,
   .no-print {
     display: none !important;
   }
@@ -58,15 +96,13 @@
   main {
     padding: 0 !important;
     margin: 0 !important;
+    max-width: 100% !important;
   }
 
   .print-surface {
     background: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
-  }
-
-  .print-surface * {
-    color: #0f172a !important;
+    color: #111214 !important;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
   }
 }

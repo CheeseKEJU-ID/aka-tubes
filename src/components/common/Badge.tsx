@@ -1,4 +1,5 @@
 import React from 'react';
+import { cn } from '../../lib/cn';
 
 type BadgeVariant =
   | 'default'
@@ -9,12 +10,12 @@ type BadgeVariant =
   | 'rose';
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  default: 'bg-slate-800/80 text-slate-300 border-slate-700/70',
-  indigo: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-  cyan: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-  emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  amber: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  rose: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  default: 'bg-[#EAE8E1] text-[#4B505B] border-[#D4D1C8]',
+  indigo: 'bg-[#EEF3FC] text-[#163F9E] border-[#C6D6F5]',
+  cyan: 'bg-[#EDF8F6] text-[#0E6B63] border-[#BBE2DC]',
+  emerald: 'bg-[#EEF8F2] text-[#157347] border-[#BFE5CD]',
+  amber: 'bg-[#FEF9EC] text-[#A16207] border-[#F3DFA6]',
+  rose: 'bg-[#FEF2F2] text-[#B91C1C] border-[#F6C8C8]',
 };
 
 interface BadgeProps {
@@ -30,7 +31,11 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${VARIANT_CLASSES[variant]} ${className}`}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.04em] leading-tight',
+        VARIANT_CLASSES[variant],
+        className
+      )}
     >
       {children}
     </span>

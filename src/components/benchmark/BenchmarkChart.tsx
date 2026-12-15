@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { cn } from '../../lib/cn';
 import type { BenchmarkRow } from '../../types/lcs';
 import { formatMs } from '../../utils/formatters';
 import { EmptyState } from '../common/EmptyState';
@@ -42,27 +43,27 @@ function CustomTooltip({
   const point = payload[0].payload;
 
   return (
-    <div className="rounded-lg border border-[#323D54] bg-[#0B0D12]/95 p-3 text-xs shadow-xl">
-      <p className="mb-1.5 font-semibold text-slate-100">
-        Input Size: n = m = {point.inputSize}
+    <div className="rounded-[3px] border border-[#111214]/20 bg-white p-3 text-xs shadow-sm">
+      <p className="mb-1.5 font-mono font-semibold text-[#111214]">
+        n = m = {point.inputSize}
       </p>
       <div className="space-y-1 font-mono tabular-nums">
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-indigo-400">Iterative LCS:</span>
-          <span className="font-medium text-slate-100">
+        <div className="flex items-center justify-between gap-5">
+          <span className="text-[#163F9E]">Iterative LCS:</span>
+          <span className="font-semibold text-[#111214]">
             {formatMs(point.iterativeTimeMs)}
           </span>
         </div>
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-cyan-400">Recursive LCS:</span>
-          <span className="font-medium text-slate-100">
+        <div className="flex items-center justify-between gap-5">
+          <span className="text-[#0E6B63]">Recursive LCS:</span>
+          <span className="font-semibold text-[#111214]">
             {point.recursiveTimeMs !== null
               ? formatMs(point.recursiveTimeMs)
               : 'Stack Error'}
           </span>
         </div>
-        <div className="mt-1.5 border-t border-[#242C3D] pt-1.5 flex items-center justify-between gap-4 text-[11px] text-slate-400">
-          <span>Panjang LCS: {point.lcsLength}</span>
+        <div className="mt-1.5 flex items-center justify-between gap-4 border-t border-[#DCDAD3] pt-1.5 text-[11px] text-[#4B505B]">
+          <span>LCS Len: {point.lcsLength}</span>
           <span>
             Rasio Rec/Iter:{' '}
             {point.speedupRatio !== null ? `${point.speedupRatio.toFixed(2)}×` : '—'}
@@ -85,6 +86,7 @@ export function BenchmarkChart({
     return (
       <EmptyState
         icon={LineChartIcon}
+        indexLabel="PLOT // WAITING FOR BENCHMARK"
         title="Belum Ada Data Grafik Benchmark"
         description="Grafik perbandingan waktu eksekusi Iterative vs Recursive akan muncul otomatis setelah Anda menjalankan pengujian benchmark aktual."
       />
@@ -102,38 +104,42 @@ export function BenchmarkChart({
   }));
 
   return (
-    <div className="rounded-xl border border-[#242C3D] bg-[#161B26] p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <section className="border border-[#DCDAD3] bg-white p-5">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-[#DCDAD3] pb-3.5">
         <div>
-          <h3 className="text-sm font-semibold text-slate-100">
-            Grafik Perbandingan Running Time (ms)
-          </h3>
-          <p className="text-xs text-slate-400">
-            Sumbu X: Ukuran Input (n = m) • Sumbu Y: Waktu Eksekusi Rata-Rata (ms)
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+            Visualisasi Kurva Waktu Eksekusi
+          </span>
+          <h2 className="mt-0.5 font-display text-base font-bold tracking-[-0.015em] text-[#111214]">
+            Running Time: Iterative vs Recursive (ms)
+          </h2>
+          <p className="text-xs text-[#4B505B]">
+            Sumbu X: Ukuran Input (n = m) · Sumbu Y: Rata-rata Waktu Eksekusi (ms)
           </p>
         </div>
 
         {!readOnlyControls && (
           <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#242C3D] bg-[#12161F] px-2.5 py-1.5 text-xs text-slate-300">
+            <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[3px] border border-[#DCDAD3] bg-[#FAF9F6] px-2.5 text-xs text-[#111214]">
               <input
                 type="checkbox"
                 checked={useLogScale}
                 onChange={(e) => setUseLogScale(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-slate-600 bg-[#0B0D12] text-indigo-500"
+                className="h-3.5 w-3.5 rounded-[2px] border-[#D4D1C8] text-[#111214] focus:ring-[#163F9E]"
               />
-              Skala Log
+              <span className="font-mono text-[11px]">Skala Log</span>
             </label>
 
-            <div className="inline-flex rounded-lg border border-[#242C3D] bg-[#12161F] p-0.5">
+            <div className="inline-flex h-8 border border-[#D4D1C8] bg-[#F4F3EF] p-0.5">
               <button
                 type="button"
                 onClick={() => setChartType('line')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-2.5 text-xs transition-colors',
                   chartType === 'line'
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
+                    ? 'bg-[#111214] font-semibold text-white'
+                    : 'font-medium text-[#4B505B] hover:text-[#111214]'
+                )}
               >
                 <LineChartIcon className="h-3.5 w-3.5" />
                 Line
@@ -141,11 +147,12 @@ export function BenchmarkChart({
               <button
                 type="button"
                 onClick={() => setChartType('bar')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={cn(
+                  'inline-flex items-center gap-1.5 px-2.5 text-xs transition-colors',
                   chartType === 'bar'
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
+                    ? 'bg-[#111214] font-semibold text-white'
+                    : 'font-medium text-[#4B505B] hover:text-[#111214]'
+                )}
               >
                 <BarChart3 className="h-3.5 w-3.5" />
                 Bar
@@ -160,18 +167,18 @@ export function BenchmarkChart({
           {chartType === 'line' ? (
             <LineChart
               data={data}
-              margin={{ top: 10, right: 20, left: 10, bottom: 10 }}
+              margin={{ top: 10, right: 20, left: 10, bottom: 14 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#242C3D" />
+              <CartesianGrid strokeDasharray="2 3" stroke="#E7E5DE" />
               <XAxis
                 dataKey="sizeLabel"
-                stroke="#94A3B8"
-                tick={{ fill: '#94A3B8', fontSize: 11 }}
+                stroke="#D4D1C8"
+                tick={{ fill: '#4B505B', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
                 label={{
                   value: 'Input Size (n = m)',
                   position: 'insideBottom',
-                  offset: -5,
-                  fill: '#64748B',
+                  offset: -8,
+                  fill: '#747A86',
                   fontSize: 11,
                 }}
               />
@@ -179,74 +186,74 @@ export function BenchmarkChart({
                 scale={useLogScale ? 'log' : 'auto'}
                 domain={useLogScale ? ['auto', 'auto'] : [0, 'auto']}
                 allowDataOverflow={useLogScale}
-                stroke="#94A3B8"
-                tick={{ fill: '#94A3B8', fontSize: 11 }}
+                stroke="#D4D1C8"
+                tick={{ fill: '#4B505B', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
                 tickFormatter={(v: number) => (v >= 1 ? `${v}` : v.toFixed(3))}
                 label={{
                   value: 'Time (ms)',
                   angle: -90,
                   position: 'insideLeft',
-                  fill: '#64748B',
+                  fill: '#747A86',
                   fontSize: 11,
                 }}
               />
               <Tooltip content={<CustomTooltip />} />
-              <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
+              <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
               <Line
                 type="monotone"
                 dataKey="iterativeTimeMs"
                 name="Iterative LCS (Bottom-Up)"
-                stroke="#6366F1"
-                strokeWidth={2.5}
-                dot={{ r: 4, fill: '#6366F1', strokeWidth: 0 }}
-                activeDot={{ r: 6 }}
+                stroke="#163F9E"
+                strokeWidth={2}
+                dot={{ r: 3.5, fill: '#163F9E', strokeWidth: 0 }}
+                activeDot={{ r: 5 }}
               />
               <Line
                 type="monotone"
                 dataKey="recursiveTimeMs"
                 name="Recursive LCS (Memoized)"
-                stroke="#22D3EE"
-                strokeWidth={2.5}
-                dot={{ r: 4, fill: '#22D3EE', strokeWidth: 0 }}
-                activeDot={{ r: 6 }}
+                stroke="#0E6B63"
+                strokeWidth={2}
+                dot={{ r: 3.5, fill: '#0E6B63', strokeWidth: 0 }}
+                activeDot={{ r: 5 }}
                 connectNulls={false}
               />
             </LineChart>
           ) : (
             <BarChart
               data={data}
-              margin={{ top: 10, right: 20, left: 10, bottom: 10 }}
+              margin={{ top: 10, right: 20, left: 10, bottom: 14 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#242C3D" />
+              <CartesianGrid strokeDasharray="2 3" stroke="#E7E5DE" />
               <XAxis
                 dataKey="sizeLabel"
-                stroke="#94A3B8"
-                tick={{ fill: '#94A3B8', fontSize: 11 }}
+                stroke="#D4D1C8"
+                tick={{ fill: '#4B505B', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
               />
               <YAxis
                 scale={useLogScale ? 'log' : 'auto'}
                 domain={useLogScale ? ['auto', 'auto'] : [0, 'auto']}
-                stroke="#94A3B8"
-                tick={{ fill: '#94A3B8', fontSize: 11 }}
+                stroke="#D4D1C8"
+                tick={{ fill: '#4B505B', fontSize: 11, fontFamily: 'IBM Plex Mono' }}
               />
               <Tooltip content={<CustomTooltip />} />
-              <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
+              <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
               <Bar
                 dataKey="iterativeTimeMs"
                 name="Iterative LCS (Bottom-Up)"
-                fill="#6366F1"
-                radius={[4, 4, 0, 0]}
+                fill="#163F9E"
+                radius={[2, 2, 0, 0]}
               />
               <Bar
                 dataKey="recursiveTimeMs"
                 name="Recursive LCS (Memoized)"
-                fill="#22D3EE"
-                radius={[4, 4, 0, 0]}
+                fill="#0E6B63"
+                radius={[2, 2, 0, 0]}
               />
             </BarChart>
           )}
         </ResponsiveContainer>
       </div>
-    </div>
+    </section>
   );
 }

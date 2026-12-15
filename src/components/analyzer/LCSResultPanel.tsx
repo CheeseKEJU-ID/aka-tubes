@@ -5,6 +5,7 @@ import {
   GitBranch,
   ShieldAlert,
 } from 'lucide-react';
+import { cn } from '../../lib/cn';
 import type { FullAnalysisRecord, LCSResult } from '../../types/lcs';
 import {
   formatMs,
@@ -12,6 +13,7 @@ import {
   getTokenBadgeStyle,
 } from '../../utils/formatters';
 import { Badge } from '../common/Badge';
+import { Button } from '../ui/Button';
 
 interface LCSResultPanelProps {
   record: FullAnalysisRecord;
@@ -33,116 +35,49 @@ function SequenceStrip({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-slate-300">{label}</span>
-        <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-          {tokens.length} elemen • {matchedIndices.length} cocok dalam LCS
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="font-medium text-[#111214]">{label}</span>
+        <span className="font-mono text-[11px] text-[#4B505B] tabular-nums">
+          {tokens.length} elemen ·{' '}
+          <strong className="text-[#157347]">{matchedIndices.length}</strong> cocok
         </span>
       </div>
       {tokens.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[#242C3D] bg-[#0B0D12] px-3 py-2 text-xs italic text-slate-500">
+        <div className="border border-dashed border-[#D4D1C8] bg-[#FAF9F6] px-3 py-2 font-mono text-xs italic text-[#747A86]">
           (Sequence kosong — n = 0)
         </div>
       ) : (
-        <div className="flex flex-wrap gap-1.5 rounded-lg border border-[#242C3D] bg-[#0B0D12] p-2.5">
+        <div className="flex flex-wrap gap-1.5 border border-[#DCDAD3] bg-[#FAF9F6] p-2.5">
           {visibleTokens.map((tok, idx) => {
             const isMatched = matchedSet.has(idx);
             return (
               <span
                 key={`${tok}-${idx}`}
-                className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[11px]',
                   isMatched
-                    ? 'border-emerald-500/60 bg-emerald-500/20 font-semibold text-emerald-200'
+                    ? 'border-[#157347] bg-[#EEF8F2] font-semibold text-[#157347]'
                     : `${getTokenBadgeStyle(tok)} opacity-55`
-                }`}
+                )}
               >
-                <span className="text-[9px] text-slate-400">{idx + 1}</span>
+                <span
+                  className={cn(
+                    'text-[9px]',
+                    isMatched ? 'text-[#157347]' : 'text-[#747A86]'
+                  )}
+                >
+                  {idx + 1}
+                </span>
                 {tok}
               </span>
             );
           })}
           {tokens.length > displayLimit && (
-            <span className="px-2 py-0.5 text-[11px] text-slate-500">
+            <span className="px-2 py-0.5 font-mono text-[11px] text-[#747A86]">
               +{tokens.length - displayLimit} token lainnya...
             </span>
           )}
         </div>
-      )}
-    </div>
-  );
-}
-
-function AlgorithmMetricsCard({
-  title,
-  result,
-  accent,
-}: {
-  title: string;
-  result: LCSResult;
-  accent: 'indigo' | 'cyan' | 'amber';
-}) {
-  const borderAccent =
-    accent === 'indigo'
-      ? 'border-indigo-500/30'
-      : accent === 'cyan'
-        ? 'border-cyan-500/30'
-        : 'border-amber-500/30';
-
-  return (
-    <div className={`rounded-xl border ${borderAccent} bg-[#12161F] p-4`}>
-      <div className="flex items-center justify-between gap-2">
-        <h4 className="text-xs font-semibold text-slate-100">{title}</h4>
-        <Badge variant={accent === 'indigo' ? 'indigo' : accent === 'cyan' ? 'cyan' : 'amber'}>
-          {result.timeComplexity}
-        </Badge>
-      </div>
-
-      {result.error ? (
-        <div className="mt-3 flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-          <p>{result.error}</p>
-        </div>
-      ) : (
-        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
-          <div>
-            <dt className="text-[11px] text-slate-500">Waktu Eksekusi</dt>
-            <dd className="font-mono font-semibold text-slate-100 tabular-nums">
-              {formatMs(result.executionTimeMs)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[11px] text-slate-500">Panjang LCS</dt>
-            <dd className="font-mono font-semibold text-emerald-300 tabular-nums">
-              {result.length}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[11px] text-slate-500">Kompleksitas Ruang</dt>
-            <dd className="font-mono text-slate-300">{result.spaceComplexity}</dd>
-          </div>
-          <div>
-            <dt className="text-[11px] text-slate-500">Subproblem Dihitung</dt>
-            <dd className="font-mono text-slate-300 tabular-nums">
-              {formatNumber(result.stats.subproblemsComputed)}
-            </dd>
-          </div>
-          {result.algorithm !== 'iterative' && (
-            <>
-              <div>
-                <dt className="text-[11px] text-slate-500">Total Panggilan Rekursif</dt>
-                <dd className="font-mono text-slate-300 tabular-nums">
-                  {formatNumber(result.stats.recursiveCalls)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[11px] text-slate-500">Memo Cache Hits</dt>
-                <dd className="font-mono text-cyan-300 tabular-nums">
-                  {formatNumber(result.stats.cacheHits)}
-                </dd>
-              </div>
-            </>
-          )}
-        </dl>
       )}
     </div>
   );
@@ -161,36 +96,71 @@ export function LCSResultPanel({
 
   const similarityPct =
     record.seqA.length + record.seqB.length > 0
-      ? ((2 * primaryResult.length) / (record.seqA.length + record.seqB.length)) * 100
+      ? ((2 * primaryResult.length) / (record.seqA.length + record.seqB.length)) *
+        100
       : 0;
 
   const canVisualize = record.seqA.length <= 12 && record.seqB.length <= 12;
 
+  const executionRows: Array<{
+    title: string;
+    accentClass: string;
+    result: LCSResult;
+  }> = [];
+
+  if (record.iterativeResult) {
+    executionRows.push({
+      title: 'Iterative LCS (Bottom-Up DP)',
+      accentClass: 'text-[#163F9E]',
+      result: record.iterativeResult,
+    });
+  }
+  if (record.recursiveResult) {
+    executionRows.push({
+      title: 'Recursive LCS (Top-Down Memo)',
+      accentClass: 'text-[#0E6B63]',
+      result: record.recursiveResult,
+    });
+  }
+  if (record.naiveResult) {
+    executionRows.push({
+      title: 'Naive Recursive (Tanpa Cache)',
+      accentClass: 'text-[#A16207]',
+      result: record.naiveResult,
+    });
+  }
+
   return (
-    <div className="space-y-5 rounded-xl border border-[#242C3D] bg-[#161B26] p-5">
-      {/* Header & Validation Status */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242C3D] pb-4">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h3 className="text-sm font-semibold text-slate-100">
-            Hasil Komputasi Longest Common Subsequence
-          </h3>
-          {isOverallValid ? (
-            <Badge variant="emerald">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              {record.validation
-                ? 'Valid: Iteratif & Rekursif Identik'
-                : 'Valid: Subsequence Terverifikasi'}
-            </Badge>
-          ) : (
-            <Badge variant="rose">
-              <AlertTriangle className="h-3.5 w-3.5" />
-              Validasi Gagal / Error
-            </Badge>
-          )}
+    <section className="space-y-6 border-t-2 border-[#111214] pt-6">
+      {/* Output Header */}
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DCDAD3] pb-3.5">
+        <div className="space-y-1">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#747A86]">
+            Output Komputasi LCS
+          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[#111214]">
+              Hasil Ekstraksi &amp; Penyelarasan Sequence
+            </h2>
+            {isOverallValid ? (
+              <Badge variant="emerald">
+                <CheckCircle2 className="h-3 w-3" />
+                {record.validation
+                  ? 'Valid · Iteratif & Rekursif Identik'
+                  : 'Valid · Subsequence Terverifikasi'}
+              </Badge>
+            ) : (
+              <Badge variant="rose">
+                <AlertTriangle className="h-3 w-3" />
+                Validasi Gagal / Error
+              </Badge>
+            )}
+          </div>
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="sm"
           onClick={onSendToVisualizer}
           disabled={!canVisualize}
           title={
@@ -198,124 +168,157 @@ export function LCSResultPanel({
               ? 'Buka sequence ini di Algorithm Visualizer'
               : 'Visualisasi langkah dibatasi maks. 12 token per sequence'
           }
-          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-medium text-indigo-200 transition-colors hover:bg-indigo-500/25 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <GitBranch className="h-3.5 w-3.5" />
+          <GitBranch className="h-3.5 w-3.5 text-[#163F9E]" />
           {canVisualize
             ? 'Visualisasikan Langkah DP'
             : 'Visualisasi (Maks. 12 Token)'}
-        </button>
+        </Button>
       </div>
 
-      {/* Main Extracted LCS Summary */}
-      <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#242C3D] bg-[#12161F] p-4 md:grid-cols-4">
-        <div className="md:col-span-3">
-          <p className="text-xs font-medium text-slate-400">
-            Pola Aktivitas Sama Terpanjang (LCS Result)
+      {/* Primary LCS Readout: Asymmetric Ledger + Token Chain */}
+      <div className="grid grid-cols-1 border border-[#DCDAD3] bg-white md:grid-cols-12">
+        <div className="flex min-w-0 flex-col justify-center border-b border-[#DCDAD3] bg-[#FAF9F6] p-5 md:col-span-3 md:border-b-0 md:border-r">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+            Panjang LCS
+          </span>
+          <span className="mt-1 font-display text-4xl font-extrabold tracking-[-0.04em] text-[#111214] tabular-nums">
+            {primaryResult.length}
+          </span>
+          <span className="mt-1 font-mono text-[11px] text-[#4B505B] tabular-nums">
+            Sørensen–Dice:{' '}
+            <strong className="text-[#157347]">{similarityPct.toFixed(1)}%</strong>
+          </span>
+        </div>
+
+        <div className="min-w-0 p-5 md:col-span-9">
+          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+            Pola Aktivitas Sama Terpanjang (LCS Subsequence)
           </p>
           {primaryResult.subsequence.length === 0 ? (
-            <p className="mt-2 font-mono text-sm text-slate-500">
+            <p className="mt-2.5 font-mono text-xs text-[#747A86]">
               Tidak ada subsequence yang cocok (LCS kosong, panjang = 0).
             </p>
           ) : (
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
               {primaryResult.subsequence.slice(0, 40).map((tok, idx) => (
                 <div key={`${tok}-${idx}`} className="flex items-center gap-1.5">
-                  <span
-                    className={`rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${getTokenBadgeStyle(
-                      tok
-                    )}`}
-                  >
+                  <span className="rounded-[2px] border border-[#157347] bg-[#EEF8F2] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#157347]">
                     {tok}
                   </span>
                   {idx < Math.min(primaryResult.subsequence.length, 40) - 1 && (
-                    <ArrowRight className="h-3 w-3 text-slate-600" />
+                    <ArrowRight className="h-3 w-3 text-[#888D96]" />
                   )}
                 </div>
               ))}
               {primaryResult.subsequence.length > 40 && (
-                <span className="text-xs text-slate-400">
+                <span className="font-mono text-xs text-[#4B505B]">
                   +{primaryResult.subsequence.length - 40} token lagi...
                 </span>
               )}
             </div>
           )}
         </div>
-
-        <div className="flex flex-col justify-center border-t border-[#242C3D] pt-3 md:border-l md:border-t-0 md:pl-4 md:pt-0">
-          <span className="text-[11px] text-slate-400">Panjang LCS</span>
-          <span className="font-mono text-2xl font-bold text-indigo-300 tabular-nums">
-            {primaryResult.length}
-          </span>
-          <span className="mt-1 text-[11px] text-slate-500 tabular-nums">
-            Kemiripan Sørensen–Dice: {similarityPct.toFixed(1)}%
-          </span>
-        </div>
       </div>
 
-      {/* Sequence Strips Highlighted */}
+      {/* Alignment Strips */}
       <div className="space-y-3">
         <SequenceStrip
-          label="User A Sequence (elemen hijau merupakan bagian LCS)"
+          label="User A Sequence (hijau = elemen terpilih dalam LCS)"
           tokens={record.seqA}
           matchedIndices={primaryResult.indicesA}
         />
         <SequenceStrip
-          label="User B Sequence (elemen hijau merupakan bagian LCS)"
+          label="User B Sequence (hijau = elemen terpilih dalam LCS)"
           tokens={record.seqB}
           matchedIndices={primaryResult.indicesB}
         />
       </div>
 
-      {/* Algorithm Execution Cards */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {record.iterativeResult && (
-          <AlgorithmMetricsCard
-            title="Iterative LCS (Bottom-Up DP)"
-            result={record.iterativeResult}
-            accent="indigo"
-          />
-        )}
-        {record.recursiveResult && (
-          <AlgorithmMetricsCard
-            title="Recursive LCS (Top-Down Memoized)"
-            result={record.recursiveResult}
-            accent="cyan"
-          />
-        )}
-        {record.naiveResult && (
-          <AlgorithmMetricsCard
-            title="Naive Recursive (Tanpa Memoization)"
-            result={record.naiveResult}
-            accent="amber"
-          />
-        )}
+      {/* Comparative Execution Telemetry Table (Replaces 3 Repetitive Cards) */}
+      <div className="space-y-2.5">
+        <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+          Telemetri Eksekusi per Algoritma
+        </span>
+        <div className="overflow-x-auto border border-[#DCDAD3] bg-white">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#DCDAD3] bg-[#FAF9F6] font-mono text-[10px] uppercase tracking-[0.1em] text-[#747A86]">
+                <th className="px-4 py-2.5 font-medium">Pendekatan Algoritma</th>
+                <th className="px-4 py-2.5 font-medium">Kompleksitas</th>
+                <th className="px-4 py-2.5 text-right font-medium">Waktu</th>
+                <th className="px-4 py-2.5 text-right font-medium">LCS</th>
+                <th className="px-4 py-2.5 text-right font-medium">Subproblem</th>
+                <th className="px-4 py-2.5 text-right font-medium">Rekursi</th>
+                <th className="px-4 py-2.5 text-right font-medium">Cache Hit</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#DCDAD3] font-mono tabular-nums">
+              {executionRows.map(({ title, accentClass, result }) => (
+                <tr key={title} className="hover:bg-[#FAF9F6]">
+                  <td className={cn('px-4 py-2.5 font-sans font-semibold', accentClass)}>
+                    {title}
+                    {result.error && (
+                      <div className="mt-1 flex items-start gap-1.5 font-sans text-[11px] font-normal text-[#B91C1C]">
+                        <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                        <span>{result.error}</span>
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5 text-[#4B505B]">
+                    {result.timeComplexity} · {result.spaceComplexity}
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-semibold text-[#111214]">
+                    {result.error ? '—' : formatMs(result.executionTimeMs)}
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-semibold text-[#157347]">
+                    {result.error ? '—' : result.length}
+                  </td>
+                  <td className="px-4 py-2.5 text-right text-[#4B505B]">
+                    {formatNumber(result.stats.subproblemsComputed)}
+                  </td>
+                  <td className="px-4 py-2.5 text-right text-[#4B505B]">
+                    {result.algorithm === 'iterative'
+                      ? '0'
+                      : formatNumber(result.stats.recursiveCalls)}
+                  </td>
+                  <td className="px-4 py-2.5 text-right font-medium text-[#0E6B63]">
+                    {result.algorithm === 'iterative'
+                      ? '—'
+                      : formatNumber(result.stats.cacheHits)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      {/* Compact DP Table Preview for small inputs */}
+      {/* Collapsible DP Matrix Preview */}
       {record.iterativeResult?.dpTable &&
         record.seqA.length > 0 &&
         record.seqB.length > 0 &&
         record.seqA.length <= 14 &&
         record.seqB.length <= 14 && (
-          <details className="rounded-lg border border-[#242C3D] bg-[#12161F] p-3">
-            <summary className="cursor-pointer text-xs font-medium text-slate-300 select-none">
-              Lihat Matriks Tabel DP ({record.seqA.length + 1} × {record.seqB.length + 1})
+          <details className="border border-[#DCDAD3] bg-white p-3.5">
+            <summary className="cursor-pointer font-mono text-xs font-medium text-[#111214] select-none">
+              Inspeksi Matriks Tabel DP ({record.seqA.length + 1} ×{' '}
+              {record.seqB.length + 1})
             </summary>
             <div className="mt-3 overflow-x-auto">
-              <table className="border-collapse font-mono text-[11px] tabular-nums">
+              <table className="border-collapse bg-white font-mono text-[11px] tabular-nums">
                 <thead>
                   <tr>
-                    <th className="border border-[#242C3D] bg-[#0B0D12] px-2 py-1 text-slate-500">
+                    <th className="border border-[#DCDAD3] bg-[#EAE8E1] px-2.5 py-1.5 text-[#747A86]">
                       DP
                     </th>
-                    <th className="border border-[#242C3D] bg-[#0B0D12] px-2 py-1 text-slate-500">
+                    <th className="border border-[#DCDAD3] bg-[#EAE8E1] px-2.5 py-1.5 text-[#747A86]">
                       ∅
                     </th>
                     {record.seqB.map((tok, j) => (
                       <th
                         key={`b-${j}`}
-                        className="border border-[#242C3D] bg-[#0B0D12] px-2 py-1 text-cyan-300"
+                        className="border border-[#DCDAD3] bg-[#EAE8E1] px-2.5 py-1.5 font-semibold text-[#0E6B63]"
                       >
                         {tok}
                       </th>
@@ -325,7 +328,7 @@ export function LCSResultPanel({
                 <tbody>
                   {record.iterativeResult.dpTable.map((row, i) => (
                     <tr key={`r-${i}`}>
-                      <th className="border border-[#242C3D] bg-[#0B0D12] px-2 py-1 text-left text-indigo-300">
+                      <th className="border border-[#DCDAD3] bg-[#EAE8E1] px-2.5 py-1.5 text-left font-semibold text-[#163F9E]">
                         {i === 0 ? '∅' : record.seqA[i - 1]}
                       </th>
                       {row.map((cell, j) => {
@@ -334,11 +337,12 @@ export function LCSResultPanel({
                         return (
                           <td
                             key={`c-${i}-${j}`}
-                            className={`border border-[#242C3D] px-2 py-1 text-center ${
+                            className={cn(
+                              'border border-[#DCDAD3] px-2.5 py-1.5 text-center',
                               isCorner
-                                ? 'bg-indigo-500/25 font-bold text-indigo-200'
-                                : 'text-slate-300'
-                            }`}
+                                ? 'bg-[#EEF3FC] font-bold text-[#163F9E]'
+                                : 'text-[#4B505B]'
+                            )}
                           >
                             {cell}
                           </td>
@@ -351,6 +355,6 @@ export function LCSResultPanel({
             </div>
           </details>
         )}
-    </div>
+    </section>
   );
 }

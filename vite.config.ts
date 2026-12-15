@@ -9,7 +9,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
           'vendor-recharts': ['recharts'],
-          'vendor-ui': ['lucide-react', 'papaparse'],
+          'vendor-ui': ['lucide-react', 'papaparse', 'motion'],
         },
       },
     },

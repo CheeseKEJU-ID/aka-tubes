@@ -1,4 +1,5 @@
 import { ArrowRight, Database, Layers } from 'lucide-react';
+import { cn } from '../../lib/cn';
 import type { RecursiveStep } from '../../types/lcs';
 import { getTokenBadgeStyle } from '../../utils/formatters';
 import { Badge } from '../common/Badge';
@@ -15,10 +16,10 @@ export function RecursiveMemoView({
   step,
 }: RecursiveMemoViewProps) {
   return (
-    <div className="space-y-4">
-      {/* Explanation & Counters */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#242C3D] bg-[#12161F] p-4">
-        <div className="flex items-start gap-3">
+    <div className="space-y-5">
+      {/* Explanation & Live Counters Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#DCDAD3] border-t-2 border-t-[#111214] bg-white px-5 py-3.5">
+        <div className="flex flex-wrap items-center gap-3">
           <Badge
             variant={
               step.phase === 'cache_hit'
@@ -33,44 +34,165 @@ export function RecursiveMemoView({
               : step.phase === 'base_case'
                 ? 'Base Case'
                 : step.phase === 'cache_hit'
-                  ? 'Cache Hit!'
+                  ? 'Cache Hit'
                   : step.phase === 'return'
                     ? 'Simpan & Return'
                     : 'Selesai'}
           </Badge>
-          <p className="text-xs leading-relaxed text-slate-200">{step.eventNote}</p>
+          <p className="text-xs font-medium leading-relaxed text-[#111214]">
+            {step.eventNote}
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums">
-          <span className="rounded border border-[#242C3D] bg-[#161B26] px-2.5 py-1 text-slate-300">
-            Calls: <strong className="text-white">{step.totalCalls}</strong>
+        <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] tabular-nums">
+          <span className="text-[#4B505B]">
+            CALLS <strong className="text-[#111214]">{step.totalCalls}</strong>
           </span>
-          <span className="rounded border border-[#242C3D] bg-[#161B26] px-2.5 py-1 text-slate-300">
-            Computed: <strong className="text-indigo-300">{step.uniqueComputed}</strong>
+          <span className="text-[#4B505B]">
+            COMPUTED{' '}
+            <strong className="text-[#163F9E]">{step.uniqueComputed}</strong>
           </span>
-          <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-cyan-300">
-            Cache Hits: <strong>{step.cacheHits}</strong>
+          <span className="text-[#0E6B63]">
+            CACHE HITS <strong>{step.cacheHits}</strong>
           </span>
         </div>
       </div>
 
-      {/* Main Split: Call Stack + Log on left, Memoization Cache Grid on right */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* Call Stack & Trace */}
-        <div className="space-y-4 lg:col-span-5">
-          <div className="rounded-xl border border-[#242C3D] bg-[#161B26] p-4">
-            <div className="mb-2.5 flex items-center justify-between">
-              <h4 className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-100">
-                <Layers className="h-3.5 w-3.5 text-indigo-400" />
+      {/* Matrix-First Split: Memoization Cache Matrix (7 cols) + Call Stack & Trace (5 cols) */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Memoization Cache Matrix (Centerpiece) */}
+        <div className="min-w-0 border border-[#DCDAD3] bg-white p-5 lg:col-span-7">
+          <div className="mb-3 flex items-center justify-between border-b border-[#DCDAD3] pb-2.5">
+            <h4 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111214]">
+              <Database className="h-3.5 w-3.5 text-[#0E6B63]" />
+              Cache Memoization memo[i][j]
+            </h4>
+            <span className="font-mono text-[11px] text-[#747A86]">
+              — = belum dihitung
+            </span>
+          </div>
+
+          <div className="overflow-auto">
+            <table className="mx-auto border-collapse font-mono text-xs tabular-nums">
+              <thead>
+                <tr>
+                  <th className="sticky left-0 top-0 z-20 min-w-[60px] border border-[#D4D1C8] bg-[#EAE8E1] px-2.5 py-2 text-left text-[11px] text-[#4B505B]">
+                    memo
+                  </th>
+                  <th className="sticky top-0 z-10 min-w-[44px] border border-[#D4D1C8] bg-[#EAE8E1] px-2 py-2 text-[#747A86]">
+                    ∅
+                  </th>
+                  {seqB.map((tok, j) => (
+                    <th
+                      key={`mcol-${j}`}
+                      className="sticky top-0 z-10 min-w-[62px] border border-[#D4D1C8] bg-[#EAE8E1] px-2 py-2 text-[#111214]"
+                    >
+                      <div className="text-[10px] font-normal text-[#747A86]">
+                        j={j + 1}
+                      </div>
+                      <div className="truncate font-semibold">{tok}</div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {step.memo.map((row, i) => (
+                  <tr key={`mrow-${i}`}>
+                    <th className="sticky left-0 z-10 border border-[#D4D1C8] bg-[#EAE8E1] px-2.5 py-2 text-left text-[#111214]">
+                      <span className="mr-1 text-[10px] font-normal text-[#747A86]">
+                        {i}
+                      </span>
+                      <span className="font-semibold">
+                        {i === 0 ? '∅' : seqA[i - 1]}
+                      </span>
+                    </th>
+                    {row.map((val, j) => {
+                      const isActive =
+                        step.activeI === i &&
+                        step.activeJ === j &&
+                        step.phase !== 'done';
+                      const isHit =
+                        step.cacheHitCell?.i === i && step.cacheHitCell?.j === j;
+                      const isComputed =
+                        step.computedCell?.i === i && step.computedCell?.j === j;
+
+                      let cls =
+                        'border border-[#DCDAD3] bg-[#FAF9F6] text-[#9CA3AF]';
+                      if (isHit) {
+                        cls =
+                          'border-[#0E6B63] bg-[#EDF8F6] font-bold text-[#0E6B63] ring-2 ring-inset ring-[#0E6B63]';
+                      } else if (isActive) {
+                        cls =
+                          'border-[#163F9E] bg-[#EEF3FC] font-bold text-[#163F9E] ring-2 ring-inset ring-[#163F9E]';
+                      } else if (isComputed) {
+                        cls =
+                          'border-[#157347] bg-[#EEF8F2] font-bold text-[#157347]';
+                      } else if (val !== -1) {
+                        cls =
+                          'border-[#DCDAD3] bg-white font-medium text-[#111214]';
+                      }
+
+                      return (
+                        <td
+                          key={`mc-${i}-${j}`}
+                          className={cn(
+                            'px-2.5 py-2 text-center transition-colors duration-150',
+                            cls
+                          )}
+                        >
+                          {val === -1 ? '—' : val}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {step.phase === 'done' && (
+            <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-[#DCDAD3] pt-3">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#157347]">
+                LCS Terkonstruksi:
+              </span>
+              {step.currentSubsequence.length === 0 ? (
+                <span className="font-mono text-xs text-[#4B505B]">(kosong)</span>
+              ) : (
+                step.currentSubsequence.map((tok, idx) => (
+                  <span key={`${tok}-${idx}`} className="inline-flex items-center gap-1">
+                    <span
+                      className={cn(
+                        'rounded-[2px] border px-2 py-0.5 font-mono text-[11px] font-semibold',
+                        getTokenBadgeStyle(tok)
+                      )}
+                    >
+                      {tok}
+                    </span>
+                    {idx < step.currentSubsequence.length - 1 && (
+                      <ArrowRight className="h-3 w-3 text-[#157347]/70" />
+                    )}
+                  </span>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Call Stack & Execution Log */}
+        <div className="min-w-0 space-y-4 lg:col-span-5">
+          <div className="border border-[#DCDAD3] bg-white p-4">
+            <div className="mb-2.5 flex items-center justify-between border-b border-[#DCDAD3] pb-2">
+              <h4 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111214]">
+                <Layers className="h-3.5 w-3.5 text-[#163F9E]" />
                 Call Stack Aktif
               </h4>
-              <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+              <span className="font-mono text-[11px] text-[#4B505B] tabular-nums">
                 Depth: {step.callStack.length}
               </span>
             </div>
 
             {step.callStack.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-[#242C3D] bg-[#0B0D12] px-3 py-4 text-center text-xs text-slate-500">
+              <p className="border border-dashed border-[#D4D1C8] bg-[#FAF9F6] px-3 py-4 text-center text-xs text-[#747A86]">
                 Call stack kosong (seluruh panggilan telah kembali).
               </p>
             ) : (
@@ -80,11 +202,12 @@ export function RecursiveMemoView({
                   return (
                     <div
                       key={frame.id}
-                      className={`flex items-center justify-between rounded-lg border px-3 py-1.5 font-mono text-xs ${
+                      className={cn(
+                        'flex items-center justify-between border px-3 py-1.5 font-mono text-xs',
                         isTop
-                          ? 'border-indigo-500/60 bg-indigo-500/15 text-indigo-100'
-                          : 'border-[#242C3D] bg-[#12161F] text-slate-400'
-                      }`}
+                          ? 'border-[#163F9E] bg-[#EEF3FC] font-semibold text-[#163F9E]'
+                          : 'border-[#DCDAD3] bg-[#FAF9F6] text-[#4B505B]'
+                      )}
                     >
                       <span>
                         LCS({frame.i}, {frame.j})
@@ -99,26 +222,26 @@ export function RecursiveMemoView({
             )}
           </div>
 
-          <div className="rounded-xl border border-[#242C3D] bg-[#161B26] p-4">
-            <h4 className="mb-2.5 text-xs font-semibold text-slate-100">
-              Riwayat Pemanggilan Fungsi (Terbaru)
+          <div className="border border-[#DCDAD3] bg-white p-4">
+            <h4 className="mb-2.5 border-b border-[#DCDAD3] pb-2 text-xs font-semibold text-[#111214]">
+              Trace Pemanggilan Fungsi (Terbaru)
             </h4>
             <div className="max-h-56 space-y-1 overflow-y-auto pr-1 font-mono text-[11px]">
               {step.recentLog.map((entry) => (
                 <div
                   key={entry.id}
-                  className="flex items-center justify-between gap-2 rounded border border-[#242C3D]/70 bg-[#0B0D12] px-2.5 py-1"
+                  className="flex items-center justify-between gap-2 border border-[#DCDAD3] bg-[#FAF9F6] px-2.5 py-1"
                   style={{ marginLeft: `${Math.min(entry.depth, 6) * 8}px` }}
                 >
                   <span
                     className={
                       entry.event === 'cache_hit'
-                        ? 'text-cyan-300'
+                        ? 'font-medium text-[#0E6B63]'
                         : entry.event === 'return'
-                          ? 'text-emerald-300'
+                          ? 'font-medium text-[#157347]'
                           : entry.event === 'base_case'
-                            ? 'text-amber-300'
-                            : 'text-slate-300'
+                            ? 'font-medium text-[#A16207]'
+                            : 'text-[#4B505B]'
                     }
                   >
                     {entry.note}
@@ -127,114 +250,6 @@ export function RecursiveMemoView({
               ))}
             </div>
           </div>
-        </div>
-
-        {/* Memoization Cache Matrix */}
-        <div className="rounded-xl border border-[#242C3D] bg-[#161B26] p-4 lg:col-span-7">
-          <div className="mb-3 flex items-center justify-between">
-            <h4 className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-100">
-              <Database className="h-3.5 w-3.5 text-cyan-400" />
-              Cache Memoization memo[i][j]
-            </h4>
-            <span className="text-[11px] text-slate-400">
-              <code className="text-slate-300">-</code> = belum dihitung
-            </span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="border-collapse font-mono text-xs tabular-nums">
-              <thead>
-                <tr>
-                  <th className="min-w-[58px] border border-[#242C3D] bg-[#0B0D12] px-2 py-1.5 text-slate-500">
-                    memo
-                  </th>
-                  <th className="min-w-[40px] border border-[#242C3D] bg-[#0B0D12] px-2 py-1.5 text-slate-500">
-                    ∅
-                  </th>
-                  {seqB.map((tok, j) => (
-                    <th
-                      key={`mcol-${j}`}
-                      className="min-w-[60px] border border-[#242C3D] bg-[#0B0D12] px-2 py-1.5 text-slate-300"
-                    >
-                      <div className="text-[10px] text-slate-500">j={j + 1}</div>
-                      <div className="truncate">{tok}</div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {step.memo.map((row, i) => (
-                  <tr key={`mrow-${i}`}>
-                    <th className="border border-[#242C3D] bg-[#0B0D12] px-2 py-1.5 text-left text-slate-300">
-                      <span className="text-[10px] text-slate-500 mr-1">{i}</span>
-                      {i === 0 ? '∅' : seqA[i - 1]}
-                    </th>
-                    {row.map((val, j) => {
-                      const isActive =
-                        step.activeI === i &&
-                        step.activeJ === j &&
-                        step.phase !== 'done';
-                      const isHit =
-                        step.cacheHitCell?.i === i && step.cacheHitCell?.j === j;
-                      const isComputed =
-                        step.computedCell?.i === i && step.computedCell?.j === j;
-
-                      let cls =
-                        'border border-[#242C3D] bg-[#12161F] text-slate-500';
-                      if (isHit) {
-                        cls =
-                          'border-cyan-400 bg-cyan-500/30 font-bold text-cyan-100 ring-2 ring-inset ring-cyan-400';
-                      } else if (isActive) {
-                        cls =
-                          'border-indigo-400 bg-indigo-500/30 font-bold text-white ring-2 ring-inset ring-indigo-400';
-                      } else if (isComputed) {
-                        cls =
-                          'border-emerald-500/60 bg-emerald-500/20 font-bold text-emerald-200';
-                      } else if (val !== -1) {
-                        cls =
-                          'border-[#242C3D] bg-[#12161F] font-medium text-slate-200';
-                      }
-
-                      return (
-                        <td
-                          key={`mc-${i}-${j}`}
-                          className={`px-2 py-1.5 text-center transition-colors ${cls}`}
-                        >
-                          {val === -1 ? '—' : val}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {step.phase === 'done' && (
-            <div className="mt-4 flex flex-wrap items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
-              <span className="text-xs font-medium text-emerald-200">
-                Hasil Rekonstruksi LCS:
-              </span>
-              {step.currentSubsequence.length === 0 ? (
-                <span className="font-mono text-xs text-slate-400">(kosong)</span>
-              ) : (
-                step.currentSubsequence.map((tok, idx) => (
-                  <span key={`${tok}-${idx}`} className="inline-flex items-center gap-1">
-                    <span
-                      className={`rounded border px-2 py-0.5 font-mono text-[11px] font-semibold ${getTokenBadgeStyle(
-                        tok
-                      )}`}
-                    >
-                      {tok}
-                    </span>
-                    {idx < step.currentSubsequence.length - 1 && (
-                      <ArrowRight className="h-3 w-3 text-slate-500" />
-                    )}
-                  </span>
-                ))
-              )}
-            </div>
-          )}
         </div>
       </div>
     </div>

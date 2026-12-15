@@ -11,11 +11,13 @@ import {
   generateIterativeSteps,
   generateRecursiveSteps,
 } from '../algorithms/visualizerSteps';
-import { Badge } from '../components/common/Badge';
+import { Button } from '../components/ui/Button';
+import { Input, Select } from '../components/ui/Input';
 import { IterativeDPView } from '../components/visualizer/IterativeDPView';
 import { RecursiveMemoView } from '../components/visualizer/RecursiveMemoView';
 import { useAppContext } from '../context/AppContext';
 import { normalizeSequenceInput } from '../data/csvParser';
+import { cn } from '../lib/cn';
 
 const MAX_VISUALIZER_TOKENS = 12;
 
@@ -33,7 +35,6 @@ export function VisualizerPage() {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [speedMs, setSpeedMs] = useState<number>(550);
 
-  // Sync if user clicked "Visualisasikan Langkah DP" from Analyzer
   useEffect(() => {
     setRawA(sharedSequences.seqA.slice(0, MAX_VISUALIZER_TOKENS).join(', '));
     setRawB(sharedSequences.seqB.slice(0, MAX_VISUALIZER_TOKENS).join(', '));
@@ -80,6 +81,30 @@ export function VisualizerPage() {
     return () => window.clearTimeout(timer);
   }, [isPlaying, clampedStep, totalSteps, speedMs]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setIsPlaying(false);
+        setStepIdx((p) => Math.max(0, p - 1));
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setIsPlaying(false);
+        setStepIdx((p) => Math.min(totalSteps - 1, p + 1));
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        if (clampedStep >= totalSteps - 1) setStepIdx(0);
+        setIsPlaying((p) => !p);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [totalSteps, clampedStep]);
+
   const handleModeSwitch = (nextMode: 'iterative' | 'recursive') => {
     setIsPlaying(false);
     setStepIdx(0);
@@ -97,58 +122,66 @@ export function VisualizerPage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Compact Sequence Editor & Playback Controls */}
-      <section className="space-y-4 rounded-xl border border-[#242C3D] bg-[#161B26] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242C3D] pb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-slate-100">
-                Kontrol Simulasi Algoritma LCS
-              </h2>
-              <Badge variant="indigo">Maks. {MAX_VISUALIZER_TOKENS} Token</Badge>
-            </div>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Amati setiap transisi sel DP, jalur backtracking, atau call stack dan memoization secara bertahap.
-            </p>
-          </div>
-
-          <div className="inline-flex rounded-lg border border-[#242C3D] bg-[#12161F] p-1">
-            <button
-              type="button"
-              onClick={() => handleModeSwitch('iterative')}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                vizMode === 'iterative'
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Iterative (Tabel DP)
-            </button>
-            <button
-              type="button"
-              onClick={() => handleModeSwitch('recursive')}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                vizMode === 'recursive'
-                  ? 'bg-cyan-600 text-white'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Recursive (Call Stack &amp; Memo)
-            </button>
-          </div>
+    <div className="space-y-6">
+      {/* Studio Masthead + Mode Toggle */}
+      <header className="flex flex-col justify-between gap-4 border-b border-[#DCDAD3] pb-5 lg:flex-row lg:items-end">
+        <div className="space-y-1">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#747A86]">
+            04 // Studio Eksekusi Algoritma (Maks. {MAX_VISUALIZER_TOKENS} Token)
+          </span>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#111214] sm:text-3xl">
+            Algorithm Execution Studio
+          </h1>
+          <p className="max-w-2xl text-xs leading-relaxed text-[#4B505B]">
+            Telusuri setiap transisi sel DP, arah backtracking, atau call stack dan memoization cache secara bertahap.
+          </p>
         </div>
 
-        {/* Inputs */}
+        <div className="inline-flex border border-[#D4D1C8] bg-[#EAE8E1] p-0.5 self-start lg:self-auto">
+          <button
+            type="button"
+            onClick={() => handleModeSwitch('iterative')}
+            className={cn(
+              'px-3.5 py-1.5 text-xs transition-colors',
+              vizMode === 'iterative'
+                ? 'bg-[#111214] font-semibold text-white'
+                : 'font-medium text-[#4B505B] hover:text-[#111214]'
+            )}
+          >
+            Iterative (Tabel DP)
+          </button>
+          <button
+            type="button"
+            onClick={() => handleModeSwitch('recursive')}
+            className={cn(
+              'px-3.5 py-1.5 text-xs transition-colors',
+              vizMode === 'recursive'
+                ? 'bg-[#111214] font-semibold text-white'
+                : 'font-medium text-[#4B505B] hover:text-[#111214]'
+            )}
+          >
+            Recursive (Call Stack &amp; Memo)
+          </button>
+        </div>
+      </header>
+
+      {/* Compact Studio Instrument Bar (Inputs + Transport + Scrubber) */}
+      <section className="space-y-3 border border-[#DCDAD3] bg-white p-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div>
             <label
               htmlFor="viz-seq-a"
-              className="mb-1 block text-xs font-medium text-slate-300"
+              className="mb-1 flex items-center justify-between text-xs font-semibold text-[#111214]"
             >
-              User A ({seqA.length} token)
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block h-2 w-2 bg-[#163F9E]" />
+                User A (Baris i)
+              </span>
+              <span className="font-mono text-[11px] font-normal text-[#747A86] tabular-nums">
+                {seqA.length} token
+              </span>
             </label>
-            <input
+            <Input
               id="viz-seq-a"
               type="text"
               value={rawA}
@@ -157,17 +190,23 @@ export function VisualizerPage() {
                 setStepIdx(0);
                 setIsPlaying(false);
               }}
-              className="w-full rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-1.5 font-mono text-xs text-slate-200 outline-none focus:border-indigo-500"
+              className="h-8 font-mono"
             />
           </div>
           <div>
             <label
               htmlFor="viz-seq-b"
-              className="mb-1 block text-xs font-medium text-slate-300"
+              className="mb-1 flex items-center justify-between text-xs font-semibold text-[#111214]"
             >
-              User B ({seqB.length} token)
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block h-2 w-2 bg-[#0E6B63]" />
+                User B (Kolom j)
+              </span>
+              <span className="font-mono text-[11px] font-normal text-[#747A86] tabular-nums">
+                {seqB.length} token
+              </span>
             </label>
-            <input
+            <Input
               id="viz-seq-b"
               type="text"
               value={rawB}
@@ -176,27 +215,27 @@ export function VisualizerPage() {
                 setStepIdx(0);
                 setIsPlaying(false);
               }}
-              className="w-full rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-1.5 font-mono text-xs text-slate-200 outline-none focus:border-indigo-500"
+              className="h-8 font-mono"
             />
           </div>
         </div>
 
         {isTruncated && (
-          <p className="text-[11px] text-amber-300">
+          <p className="border-l-2 border-[#A16207] bg-[#FEF9EC] px-3 py-1.5 text-[11px] text-[#A16207]">
             Catatan: Visualisasi membatasi tampilan hingga {MAX_VISUALIZER_TOKENS} token pertama agar matriks tetap mudah dibaca.
           </p>
         )}
 
-        {/* Playback Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#242C3D] bg-[#12161F] px-3.5 py-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
+        {/* Playback Transport + Scrubber */}
+        <div className="flex flex-col gap-3 border-t border-[#DCDAD3] pt-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              variant="primary"
+              size="sm"
               onClick={() => {
                 if (clampedStep >= totalSteps - 1) setStepIdx(0);
                 setIsPlaying((p) => !p);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
             >
               {isPlaying ? (
                 <>
@@ -209,75 +248,77 @@ export function VisualizerPage() {
                   Start
                 </>
               )}
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => {
                 setIsPlaying(false);
                 setStepIdx((p) => Math.max(0, p - 1));
               }}
               disabled={clampedStep === 0}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#242C3D] bg-[#161B26] px-2.5 py-1.5 text-xs text-slate-300 hover:border-slate-600 disabled:opacity-40"
             >
               <SkipBack className="h-3.5 w-3.5" />
               Prev
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => {
                 setIsPlaying(false);
                 setStepIdx((p) => Math.min(totalSteps - 1, p + 1));
               }}
               disabled={clampedStep >= totalSteps - 1}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#242C3D] bg-[#161B26] px-2.5 py-1.5 text-xs text-slate-300 hover:border-slate-600 disabled:opacity-40"
             >
               <SkipForward className="h-3.5 w-3.5" />
-              Next Step
-            </button>
+              Next
+            </Button>
 
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#242C3D] bg-[#161B26] px-2.5 py-1.5 text-xs text-slate-300 hover:border-slate-600"
-            >
+            <Button variant="outline" size="sm" onClick={handleReset}>
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              onClick={handleJumpEnd}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#242C3D] bg-[#161B26] px-2.5 py-1.5 text-xs text-slate-300 hover:border-slate-600"
-            >
+            <Button variant="outline" size="sm" onClick={handleJumpEnd}>
               <FastForward className="h-3.5 w-3.5" />
               Akhir
-            </button>
+            </Button>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <span>Kecepatan:</span>
-              <select
-                value={speedMs}
-                onChange={(e) => setSpeedMs(Number(e.target.value))}
-                className="rounded border border-[#242C3D] bg-[#0B0D12] px-2 py-1 font-mono text-xs text-slate-200 outline-none"
-              >
-                <option value={1000}>0.5×</option>
-                <option value={550}>1×</option>
-                <option value={250}>2×</option>
-                <option value={100}>4×</option>
-              </select>
-            </div>
-
-            <span className="font-mono text-xs text-slate-300 tabular-nums">
-              Langkah {clampedStep + 1} / {totalSteps}
+          <div className="flex flex-1 items-center gap-3 lg:max-w-md">
+            <input
+              type="range"
+              aria-label="Geser langkah simulasi"
+              min={0}
+              max={Math.max(0, totalSteps - 1)}
+              value={clampedStep}
+              onChange={(e) => {
+                setIsPlaying(false);
+                setStepIdx(Number(e.target.value));
+              }}
+              className="h-1.5 flex-1 cursor-pointer accent-[#111214]"
+            />
+            <Select
+              aria-label="Kecepatan simulasi"
+              value={speedMs}
+              onChange={(e) => setSpeedMs(Number(e.target.value))}
+              className="h-8 w-20 font-mono"
+            >
+              <option value={1000}>0.5×</option>
+              <option value={550}>1×</option>
+              <option value={250}>2×</option>
+              <option value={100}>4×</option>
+            </Select>
+            <span className="shrink-0 font-mono text-xs font-semibold text-[#111214] tabular-nums">
+              {clampedStep + 1}/{totalSteps}
             </span>
           </div>
         </div>
       </section>
 
+      {/* Centerpiece Visualization Stage */}
       {vizMode === 'iterative' ? (
         <IterativeDPView
           seqA={seqA}

@@ -1,45 +1,48 @@
 import type { LucideIcon } from 'lucide-react';
+import { cn } from '../../lib/cn';
 
 interface StatCardProps {
+  index?: string;
   label: string;
   value: string;
   helper?: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   accent?: 'indigo' | 'cyan' | 'emerald' | 'slate';
+  className?: string;
 }
 
-const ACCENT_ICON_CLASSES = {
-  indigo: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
-  cyan: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20',
-  emerald: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
-  slate: 'text-slate-300 bg-slate-800/60 border-slate-700/60',
+const ACCENT_BAR_CLASSES = {
+  indigo: 'bg-[#163F9E]',
+  cyan: 'bg-[#0E6B63]',
+  emerald: 'bg-[#157347]',
+  slate: 'bg-[#747A86]',
 };
 
 export function StatCard({
+  index,
   label,
   value,
   helper,
-  icon: Icon,
-  accent = 'indigo',
+  accent = 'slate',
+  className,
 }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-[#242C3D] bg-[#161B26] p-4 transition-colors hover:border-[#323D54]">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-slate-400">{label}</p>
-          <p className="mt-1.5 truncate text-xl font-semibold tracking-tight text-slate-100 tabular-nums">
-            {value}
-          </p>
-          {helper && (
-            <p className="mt-1 truncate text-[11px] text-slate-500">{helper}</p>
-          )}
-        </div>
-        <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${ACCENT_ICON_CLASSES[accent]}`}
-        >
-          <Icon className="h-4 w-4" />
-        </div>
+    <div className={cn('py-3 sm:px-5 first:sm:pl-0 last:sm:pr-0', className)}>
+      <div className="flex items-center gap-2">
+        <span
+          className={cn('h-2 w-0.5 shrink-0', ACCENT_BAR_CLASSES[accent])}
+          aria-hidden="true"
+        />
+        <p className="truncate font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#747A86]">
+          {index ? `${index} · ${label}` : label}
+        </p>
       </div>
+      <p className="mt-1.5 truncate font-display text-xl font-bold tracking-[-0.025em] text-[#111214] tabular-nums">
+        {value}
+      </p>
+      {helper && (
+        <p className="mt-0.5 truncate text-xs text-[#4B505B]">{helper}</p>
+      )}
     </div>
   );
 }

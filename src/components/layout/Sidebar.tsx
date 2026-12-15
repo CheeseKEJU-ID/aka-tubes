@@ -1,61 +1,10 @@
-import {
-  Activity,
-  BarChart3,
-  BookOpen,
-  FileText,
-  Gauge,
-  GitBranch,
-  LayoutDashboard,
-  X,
-} from 'lucide-react';
+import { useEffect } from 'react';
+import { X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useAppContext } from '../../context/AppContext';
+import { cn } from '../../lib/cn';
 import type { PageId } from '../../types/lcs';
-
-interface NavItem {
-  id: PageId;
-  label: string;
-  subtitle: string;
-  icon: typeof LayoutDashboard;
-}
-
-const NAV_ITEMS: NavItem[] = [
-  {
-    id: 'dashboard',
-    label: 'Dashboard',
-    subtitle: 'Ringkasan & Status',
-    icon: LayoutDashboard,
-  },
-  {
-    id: 'analyzer',
-    label: 'Sequence Analyzer',
-    subtitle: 'Input & Uji LCS',
-    icon: Activity,
-  },
-  {
-    id: 'benchmark',
-    label: 'Benchmark & Grafik',
-    subtitle: 'Uji Skala & Tabel',
-    icon: Gauge,
-  },
-  {
-    id: 'visualizer',
-    label: 'Algorithm Visualizer',
-    subtitle: 'Tabel DP & Rekursi',
-    icon: GitBranch,
-  },
-  {
-    id: 'analysis',
-    label: 'Performance Analysis',
-    subtitle: 'Teori & Eksperimen',
-    icon: BarChart3,
-  },
-  {
-    id: 'report',
-    label: 'Case Study & Report',
-    subtitle: 'SNAP & Laporan AKA',
-    icon: FileText,
-  },
-];
+import { NAV_ROUTES } from './Header';
 
 interface SidebarProps {
   mobileOpen: boolean;
@@ -63,7 +12,16 @@ interface SidebarProps {
 }
 
 export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
-  const { activePage, setActivePage } = useAppContext();
+  const { activePage, setActivePage, sharedSequences } = useAppContext();
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen, onCloseMobile]);
 
   const handleSelect = (id: PageId) => {
     setActivePage(id);
@@ -71,86 +29,103 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
   };
 
   return (
-    <>
+    <AnimatePresence>
       {mobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden"
-          onClick={onCloseMobile}
-        />
-      )}
-
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#242C3D] bg-[#12161F] transition-transform duration-200 lg:static lg:translate-x-0 ${
-          mobileOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        <div className="flex h-16 items-center justify-between border-b border-[#242C3D] px-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-indigo-400">
-              <BookOpen className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold tracking-tight text-slate-100">
-                LCS Analyzer
-              </p>
-              <p className="text-[11px] text-slate-500">Tugas Besar AKA 2026/2027</p>
-            </div>
-          </div>
-          <button
-            type="button"
+        <div className="no-print fixed inset-0 z-50 lg:hidden">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 bg-[#111214]/35 backdrop-blur-[1px]"
             onClick={onCloseMobile}
-            className="rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-200 lg:hidden"
-            aria-label="Tutup menu"
+            aria-hidden="true"
+          />
+
+          <motion.aside
+            initial={{ x: -290 }}
+            animate={{ x: 0 }}
+            exit={{ x: -290 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            aria-label="Navigasi seluler"
+            className="fixed inset-y-0 left-0 flex w-72 flex-col border-r border-[#DCDAD3] bg-[#F4F3EF]"
           >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activePage === item.id;
-            return (
+            <div className="flex h-14 items-center justify-between border-b border-[#111214]/15 px-4">
+              <div className="border-l-2 border-[#111214] pl-2.5">
+                <p className="font-mono text-xs font-semibold text-[#111214]">
+                  LCS<span className="text-[#163F9E]">.</span>LAB
+                </p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+                  Tugas Besar AKA
+                </p>
+              </div>
               <button
-                key={item.id}
                 type="button"
-                onClick={() => handleSelect(item.id)}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
-                  isActive
-                    ? 'border border-indigo-500/30 bg-indigo-500/15 text-indigo-200'
-                    : 'border border-transparent text-slate-400 hover:bg-[#161B26] hover:text-slate-200'
-                }`}
+                onClick={onCloseMobile}
+                className="rounded-[3px] border border-[#D4D1C8] bg-white p-1.5 text-[#4B505B] hover:border-[#111214] hover:text-[#111214]"
+                aria-label="Tutup menu"
               >
-                <Icon
-                  className={`h-4 w-4 shrink-0 ${
-                    isActive ? 'text-indigo-400' : 'text-slate-500'
-                  }`}
-                />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium leading-tight">
-                    {item.label}
-                  </p>
-                  <p className="truncate text-[11px] text-slate-500">
-                    {item.subtitle}
-                  </p>
-                </div>
+                <X className="h-4 w-4" />
               </button>
-            );
-          })}
-        </nav>
-
-        <div className="border-t border-[#242C3D] p-4">
-          <div className="rounded-lg border border-[#242C3D] bg-[#0B0D12] p-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400">Target Kompleksitas</span>
-              <span className="font-mono font-medium text-cyan-400">O(n × m)</span>
             </div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
-              Bottom-Up DP Iteratif &amp; Top-Down DP Rekursif Memoized.
-            </p>
-          </div>
+
+            <nav className="flex-1 divide-y divide-[#DCDAD3] overflow-y-auto px-4 py-2">
+              {NAV_ROUTES.map((route) => {
+                const isActive = activePage === route.id;
+                return (
+                  <button
+                    key={route.id}
+                    type="button"
+                    onClick={() => handleSelect(route.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'flex w-full items-start gap-3 py-3 text-left transition-colors',
+                      isActive
+                        ? 'text-[#111214]'
+                        : 'text-[#4B505B] hover:text-[#111214]'
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'mt-0.5 font-mono text-[11px] font-semibold tabular-nums',
+                        isActive ? 'text-[#163F9E]' : 'text-[#888D96]'
+                      )}
+                    >
+                      {route.code}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={cn(
+                          'text-xs',
+                          isActive ? 'font-bold text-[#111214]' : 'font-medium'
+                        )}
+                      >
+                        {route.label}
+                      </p>
+                      <p className="mt-0.5 line-clamp-1 text-[11px] text-[#747A86]">
+                        {route.title}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="border-t border-[#DCDAD3] bg-[#EAE8E1] px-4 py-3 font-mono text-[11px] text-[#4B505B]">
+              <div className="flex items-center justify-between">
+                <span>ACTIVE SEQ</span>
+                <span className="font-semibold text-[#111214]">
+                  {sharedSequences.seqA.length} × {sharedSequences.seqB.length}
+                </span>
+              </div>
+              <div className="mt-1 flex items-center justify-between">
+                <span>BOUND</span>
+                <span className="font-semibold text-[#163F9E]">O(n × m)</span>
+              </div>
+            </div>
+          </motion.aside>
         </div>
-      </aside>
-    </>
+      )}
+    </AnimatePresence>
   );
 }

@@ -17,23 +17,26 @@ export function BenchmarkTable({ session }: BenchmarkTableProps) {
     return (
       <EmptyState
         icon={Table2}
+        indexLabel="TABLE // NO MEASUREMENTS"
         title="Tabel Hasil Benchmark Masih Kosong"
-        description="Pilih ukuran input di atas lalu klik Jalankan Benchmark untuk mengukur performa aktual Iterative LCS dan Recursive LCS."
+        description="Pilih ukuran input di panel kontrol lalu jalankan benchmark untuk mengukur performa aktual Iterative LCS dan Recursive LCS."
       />
     );
   }
 
   return (
-    <div className="rounded-xl border border-[#242C3D] bg-[#161B26] p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <section className="space-y-3 border border-[#DCDAD3] bg-white p-5">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DCDAD3] pb-3.5">
         <div>
-          <h3 className="text-sm font-semibold text-slate-100">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+            Log Pengukuran Mentah
+          </span>
+          <h2 className="mt-0.5 font-display text-base font-bold tracking-[-0.015em] text-[#111214]">
             Tabel Hasil Pengujian Benchmark Aktual
-          </h3>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Skenario: <span className="text-slate-200">{formatScenarioName(session.scenario)}</span>{' '}
-            • {session.trials} trial/ukuran • {session.warmupRuns} warm-up •{' '}
-            {formatTimestamp(session.timestamp)}
+          </h2>
+          <p className="text-xs text-[#4B505B]">
+            Skenario: {formatScenarioName(session.scenario)} · {session.trials} trial/ukuran ·{' '}
+            {session.warmupRuns} warm-up · {formatTimestamp(session.timestamp)}
           </p>
         </div>
         <Badge variant="indigo">{session.rows.length} Baris Data</Badge>
@@ -42,76 +45,75 @@ export function BenchmarkTable({ session }: BenchmarkTableProps) {
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-[#242C3D] bg-[#12161F] text-slate-400">
-              <th className="px-3 py-2.5 font-medium">Input Size (n=m)</th>
-              <th className="px-3 py-2.5 text-right font-medium text-indigo-300">
-                Iterative Time (ms)
+            <tr className="border-b-2 border-[#111214] bg-[#FAF9F6] font-mono text-[10px] uppercase tracking-[0.1em] text-[#747A86]">
+              <th className="px-3 py-2.5 font-medium">Size (n=m)</th>
+              <th className="px-3 py-2.5 text-right font-semibold text-[#163F9E]">
+                Iterative (ms)
               </th>
-              <th className="px-3 py-2.5 text-right font-medium text-cyan-300">
-                Recursive Time (ms)
+              <th className="px-3 py-2.5 text-right font-semibold text-[#0E6B63]">
+                Recursive (ms)
               </th>
-              <th className="px-3 py-2.5 text-right font-medium">Rasio (Rec/Iter)</th>
-              <th className="px-3 py-2.5 text-right font-medium">Iterative LCS</th>
-              <th className="px-3 py-2.5 text-right font-medium">Recursive LCS</th>
+              <th className="px-3 py-2.5 text-right font-medium">Rasio</th>
+              <th className="px-3 py-2.5 text-right font-medium">LCS Iter</th>
+              <th className="px-3 py-2.5 text-right font-medium">LCS Rec</th>
               <th className="px-3 py-2.5 text-center font-medium">Validasi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#242C3D] font-mono tabular-nums">
+          <tbody className="divide-y divide-[#DCDAD3] font-mono tabular-nums">
             {session.rows.map((row) => (
               <tr
                 key={row.id}
-                className="transition-colors hover:bg-[#12161F]/70"
+                className="transition-colors hover:bg-[#FAF9F6]"
               >
-                <td className="px-3 py-2.5 font-semibold text-slate-100">
+                <td className="px-3 py-2.5 font-semibold text-[#111214]">
                   {row.inputSize}
                   {row.batchSize > 1 && (
-                    <span className="ml-1.5 font-sans text-[10px] font-normal text-slate-500">
+                    <span className="ml-1.5 font-sans text-[10px] font-normal text-[#747A86]">
                       (×{row.batchSize})
                     </span>
                   )}
                 </td>
-                <td className="px-3 py-2.5 text-right text-slate-200">
+                <td className="px-3 py-2.5 text-right text-[#111214]">
                   <div>{formatMs(row.iterativeTimeMs)}</div>
-                  <div className="text-[10px] text-slate-500">
+                  <div className="text-[10px] text-[#747A86]">
                     min {formatMs(row.iterativeMinMs)}
                   </div>
                 </td>
-                <td className="px-3 py-2.5 text-right text-slate-200">
+                <td className="px-3 py-2.5 text-right text-[#111214]">
                   {row.recursiveTimeMs !== null ? (
                     <>
                       <div>{formatMs(row.recursiveTimeMs)}</div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[10px] text-[#747A86]">
                         min {formatMs(row.recursiveMinMs)}
                       </div>
                     </>
                   ) : (
-                    <span className="font-sans text-[11px] text-rose-400">
+                    <span className="font-sans text-[11px] font-medium text-[#B91C1C]">
                       Stack Overflow
                     </span>
                   )}
                 </td>
-                <td className="px-3 py-2.5 text-right text-slate-300">
+                <td className="px-3 py-2.5 text-right text-[#4B505B]">
                   {row.speedupRatio !== null ? `${row.speedupRatio.toFixed(2)}×` : '—'}
                 </td>
-                <td className="px-3 py-2.5 text-right text-slate-200">
+                <td className="px-3 py-2.5 text-right text-[#111214]">
                   {row.iterativeLCSLength}
                 </td>
-                <td className="px-3 py-2.5 text-right text-slate-200">
+                <td className="px-3 py-2.5 text-right text-[#111214]">
                   {row.recursiveLCSLength ?? '—'}
                 </td>
                 <td className="px-3 py-2.5 text-center font-sans">
                   {row.validationPassed ? (
-                    <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+                    <Badge variant="emerald">
                       <CheckCircle2 className="h-3 w-3" />
                       Valid
-                    </span>
+                    </Badge>
                   ) : (
-                    <span
-                      className="inline-flex items-center gap-1 rounded bg-rose-500/15 px-2 py-0.5 text-[11px] font-medium text-rose-300"
-                      title={row.recursiveError}
-                    >
-                      <AlertCircle className="h-3 w-3" />
-                      {row.recursiveError ? 'Stack Limit' : 'Gagal'}
+                    <span title={row.recursiveError}>
+                      <Badge variant="rose">
+                        <AlertCircle className="h-3 w-3" />
+                        {row.recursiveError ? 'Stack Limit' : 'Gagal'}
+                      </Badge>
                     </span>
                   )}
                 </td>
@@ -120,9 +122,10 @@ export function BenchmarkTable({ session }: BenchmarkTableProps) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-[11px] text-slate-500">
-        Catatan: Untuk input berukuran kecil (≤ 100), engine menjalankan batching terkalibrasi (ditandai ×N) dan membagi total durasi dengan N agar terhindar dari limitasi resolusi timer browser (0.1 ms).
+
+      <p className="border-t border-[#DCDAD3] pt-2.5 text-[11px] leading-relaxed text-[#747A86]">
+        Catatan: Untuk input berukuran kecil (≤ 100), engine menjalankan batching terkalibrasi (ditandai ×N) dan membagi total durasi dengan N untuk mengatasi batas resolusi timer browser.
       </p>
-    </div>
+    </section>
   );
 }

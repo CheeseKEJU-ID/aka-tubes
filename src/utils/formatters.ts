@@ -42,21 +42,25 @@ export function formatTimestamp(isoString: string): string {
   }
 }
 
+/**
+ * Editorial monochrome-first token chips so matched LCS tokens in forest ink green
+ * carry immediate visual hierarchy without pastel rainbow clutter.
+ */
 export function getTokenBadgeStyle(token: string): string {
   switch (token) {
     case 'POST':
-      return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+      return 'bg-[#F8F7F4] text-[#163F9E] border-[#CBD5E8]';
     case 'LIKE':
-      return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+      return 'bg-[#F8F7F4] text-[#0E6B63] border-[#C3DEDB]';
     case 'COMMENT':
-      return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      return 'bg-[#F8F7F4] text-[#111214] border-[#D0CEC6]';
     case 'SHARE':
-      return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      return 'bg-[#F8F7F4] text-[#854D0E] border-[#E3D5B8]';
     case 'FOLLOW':
-      return 'bg-violet-500/15 text-violet-300 border-violet-500/30';
+      return 'bg-[#F8F7F4] text-[#374151] border-[#D0CEC6]';
     case 'REACT':
-      return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+      return 'bg-[#F8F7F4] text-[#991B1B] border-[#E6CACA]';
     default:
-      return 'bg-slate-700/40 text-slate-200 border-slate-600/50';
+      return 'bg-[#F4F3EF] text-[#374151] border-[#DCDAD3]';
   }
 }

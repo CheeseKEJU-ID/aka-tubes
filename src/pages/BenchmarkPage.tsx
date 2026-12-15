@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import {
   Download,
-  Gauge,
   Play,
   Plus,
   Square,
@@ -13,11 +12,13 @@ import {
 } from '../benchmark/benchmarkEngine';
 import { BenchmarkChart } from '../components/benchmark/BenchmarkChart';
 import { BenchmarkTable } from '../components/benchmark/BenchmarkTable';
-import { Badge } from '../components/common/Badge';
+import { Button } from '../components/ui/Button';
+import { Input, Select } from '../components/ui/Input';
 import { useAppContext } from '../context/AppContext';
 import { exportBenchmarkToCSV, triggerFileDownload } from '../data/csvParser';
+import { cn } from '../lib/cn';
 import type { BenchmarkScenario } from '../types/lcs';
-import { formatScenarioName } from '../utils/formatters';
+import { formatMs, formatScenarioName } from '../utils/formatters';
 
 const DEFAULT_PRESET_SIZES = [10, 20, 50, 100, 200, 500, 1000, 2000];
 
@@ -122,230 +123,344 @@ export function BenchmarkPage() {
       ? Math.round((progress.completedCount / progress.totalCount) * 100)
       : 0;
 
+  const largestRow =
+    benchmarkSession && benchmarkSession.rows.length > 0
+      ? benchmarkSession.rows[benchmarkSession.rows.length - 1]
+      : null;
+
+  const stackLimitRow = benchmarkSession?.rows.find((r) => r.recursiveTimeMs === null);
+
   return (
-    <div className="space-y-6">
-      {/* Control Panel */}
-      <section className="space-y-5 rounded-xl border border-[#242C3D] bg-[#161B26] p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242C3D] pb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <Gauge className="h-4 w-4 text-cyan-400" />
-              <h2 className="text-sm font-semibold text-slate-100">
-                Konfigurasi Benchmark Engine
-              </h2>
-              <Badge variant="cyan">performance.now()</Badge>
-            </div>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Setiap ukuran input diuji pada sequence yang identik untuk Iterative &amp; Recursive dengan warm-up dan pengulangan rata-rata.
-            </p>
-          </div>
+    <div className="space-y-8">
+      {/* Lab Masthead */}
+      <header className="flex flex-col justify-between gap-4 border-b border-[#DCDAD3] pb-5 sm:flex-row sm:items-end">
+        <div className="space-y-1">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#747A86]">
+            03 // Laboratorium Pengukuran Performa
+          </span>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#111214] sm:text-3xl">
+            Empirical Benchmark Lab
+          </h1>
+          <p className="max-w-2xl text-xs leading-relaxed text-[#4B505B] sm:text-sm">
+            Mengukur waktu eksekusi aktual Iterative Bottom-Up DP dan Recursive Top-Down Memoization pada pasangan sequence identik menggunakan <code className="font-mono text-[#111214]">performance.now()</code>.
+          </p>
+        </div>
 
+        {benchmarkSession && (
           <div className="flex flex-wrap items-center gap-2">
-            {benchmarkSession && (
-              <>
-                <button
-                  type="button"
-                  onClick={handleExportCSV}
-                  disabled={isRunning}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#242C3D] bg-[#12161F] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-600 disabled:opacity-50"
-                >
-                  <Download className="h-3.5 w-3.5 text-emerald-400" />
-                  Export CSV
-                </button>
-                <button
-                  type="button"
-                  onClick={clearBenchmarkData}
-                  disabled={isRunning}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#242C3D] bg-[#12161F] px-3 py-1.5 text-xs font-medium text-slate-400 hover:border-rose-500/40 hover:text-rose-300 disabled:opacity-50"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Hapus Hasil
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Input Size Chips */}
-        <div className="space-y-2">
-          <label className="text-xs font-medium text-slate-300">
-            Ukuran Input Pengujian (n = m)
-          </label>
-          <div className="flex flex-wrap items-center gap-2">
-            {Array.from(new Set([...DEFAULT_PRESET_SIZES, ...selectedSizes]))
-              .sort((a, b) => a - b)
-              .map((size) => {
-                const active = selectedSizes.includes(size);
-                return (
-                  <button
-                    key={size}
-                    type="button"
-                    disabled={isRunning}
-                    onClick={() => toggleSize(size)}
-                    className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-medium transition-colors tabular-nums ${
-                      active
-                        ? 'border-indigo-500/60 bg-indigo-500/20 text-indigo-200'
-                        : 'border-[#242C3D] bg-[#12161F] text-slate-500 hover:text-slate-300'
-                    }`}
-                  >
-                    {size}
-                  </button>
-                );
-              })}
-
-            <div className="flex items-center gap-1.5">
-              <input
-                type="number"
-                min={1}
-                max={3000}
-                value={customSizeInput}
-                disabled={isRunning}
-                onChange={(e) => setCustomSizeInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleAddCustomSize();
-                }}
-                placeholder="Ukuran lain..."
-                className="w-28 rounded-lg border border-[#242C3D] bg-[#0B0D12] px-2.5 py-1.5 font-mono text-xs text-slate-200 placeholder-slate-600 outline-none focus:border-indigo-500"
-              />
-              <button
-                type="button"
-                disabled={isRunning}
-                onClick={handleAddCustomSize}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#242C3D] bg-[#12161F] px-2.5 py-1.5 text-xs text-slate-300 hover:border-slate-600"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Tambah
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Scenario, Trials, Warmup */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-          <div className="md:col-span-2">
-            <label
-              htmlFor="bench-scenario"
-              className="mb-1.5 block text-xs font-medium text-slate-300"
-            >
-              Skenario Data Uji
-            </label>
-            <select
-              id="bench-scenario"
-              value={scenario}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportCSV}
               disabled={isRunning}
-              onChange={(e) => setScenario(e.target.value as BenchmarkScenario)}
-              className="w-full rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-2 text-xs text-slate-200 outline-none focus:border-indigo-500"
             >
-              {(['random', 'identical', 'disjoint', 'snap_derived'] as const).map(
-                (sc) => (
-                  <option key={sc} value={sc}>
-                    {formatScenarioName(sc)}
-                  </option>
-                )
-              )}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="bench-trials"
-              className="mb-1.5 block text-xs font-medium text-slate-300"
-            >
-              Jumlah Pengulangan (Trials)
-            </label>
-            <select
-              id="bench-trials"
-              value={trials}
+              <Download className="h-3.5 w-3.5 text-[#157347]" />
+              Export CSV
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearBenchmarkData}
               disabled={isRunning}
-              onChange={(e) => setTrials(Number(e.target.value))}
-              className="w-full rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-2 font-mono text-xs text-slate-200 outline-none focus:border-indigo-500"
+              className="hover:text-[#B91C1C]"
             >
-              <option value={3}>3 kali (Cepat)</option>
-              <option value={5}>5 kali (Standar)</option>
-              <option value={10}>10 kali (Presisi Tinggi)</option>
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="bench-warmup"
-              className="mb-1.5 block text-xs font-medium text-slate-300"
-            >
-              Warm-up Runs
-            </label>
-            <select
-              id="bench-warmup"
-              value={warmupRuns}
-              disabled={isRunning}
-              onChange={(e) => setWarmupRuns(Number(e.target.value))}
-              className="w-full rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-2 font-mono text-xs text-slate-200 outline-none focus:border-indigo-500"
-            >
-              <option value={1}>1 warm-up</option>
-              <option value={2}>2 warm-up</option>
-              <option value={3}>3 warm-up</option>
-            </select>
-          </div>
-        </div>
-
-        {errorMsg && (
-          <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
-            {errorMsg}
+              <Trash2 className="h-3.5 w-3.5" />
+              Hapus Hasil
+            </Button>
           </div>
         )}
+      </header>
 
-        {/* Run / Stop & Progress */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#242C3D] pt-4">
-          <div className="flex-1 min-w-[200px]">
-            {isRunning && progress ? (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-cyan-300">{progress.statusMessage}</span>
-                  <span className="font-mono text-slate-400 tabular-nums">
-                    {progressPct}%
-                  </span>
+      {/* Asymmetric Lab Split: Left Sticky Control Rail (4 cols) + Right Telemetry Stage (8 cols) */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+        {/* Control Rail */}
+        <aside className="min-w-0 border border-[#DCDAD3] border-t-2 border-t-[#111214] bg-white p-5 lg:sticky lg:top-20 lg:col-span-4">
+          <div className="space-y-5">
+            <div className="border-b border-[#DCDAD3] pb-3">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+                Konfigurasi Suite
+              </span>
+              <h2 className="mt-0.5 font-display text-base font-bold text-[#111214]">
+                Parameter Eksperimen
+              </h2>
+            </div>
+
+            {/* Sizes Grid */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#111214]">
+                  Ukuran Input (n = m)
+                </span>
+                <span className="font-mono text-[11px] text-[#747A86] tabular-nums">
+                  {selectedSizes.length} terpilih
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {Array.from(new Set([...DEFAULT_PRESET_SIZES, ...selectedSizes]))
+                  .sort((a, b) => a - b)
+                  .map((size) => {
+                    const active = selectedSizes.includes(size);
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        disabled={isRunning}
+                        aria-pressed={active}
+                        onClick={() => toggleSize(size)}
+                        className={cn(
+                          'h-8 rounded-[2px] border font-mono text-xs font-medium transition-colors tabular-nums',
+                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#163F9E]/40',
+                          active
+                            ? 'border-[#111214] bg-[#111214] text-white'
+                            : 'border-[#DCDAD3] bg-[#FAF9F6] text-[#4B505B] hover:border-[#111214] hover:text-[#111214]'
+                        )}
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
+              </div>
+
+              <div className="flex items-center gap-1.5 pt-1">
+                <Input
+                  type="number"
+                  min={1}
+                  max={3000}
+                  value={customSizeInput}
+                  disabled={isRunning}
+                  onChange={(e) => setCustomSizeInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleAddCustomSize();
+                  }}
+                  placeholder="Ukuran kustom (1–3000)"
+                  className="h-8 flex-1 font-mono"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={isRunning}
+                  onClick={handleAddCustomSize}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Tambah
+                </Button>
+              </div>
+            </div>
+
+            {/* Scenario */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="bench-scenario"
+                className="block text-xs font-semibold text-[#111214]"
+              >
+                Skenario Data Uji
+              </label>
+              <Select
+                id="bench-scenario"
+                value={scenario}
+                disabled={isRunning}
+                onChange={(e) => setScenario(e.target.value as BenchmarkScenario)}
+              >
+                {(['random', 'identical', 'disjoint', 'snap_derived'] as const).map(
+                  (sc) => (
+                    <option key={sc} value={sc}>
+                      {formatScenarioName(sc)}
+                    </option>
+                  )
+                )}
+              </Select>
+            </div>
+
+            {/* Trials & Warmup */}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label
+                  htmlFor="bench-trials"
+                  className="mb-1.5 block text-xs font-semibold text-[#111214]"
+                >
+                  Trials
+                </label>
+                <Select
+                  id="bench-trials"
+                  value={trials}
+                  disabled={isRunning}
+                  onChange={(e) => setTrials(Number(e.target.value))}
+                  className="font-mono"
+                >
+                  <option value={3}>3× (Cepat)</option>
+                  <option value={5}>5× (Standar)</option>
+                  <option value={10}>10× (Presisi)</option>
+                </Select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="bench-warmup"
+                  className="mb-1.5 block text-xs font-semibold text-[#111214]"
+                >
+                  Warm-up
+                </label>
+                <Select
+                  id="bench-warmup"
+                  value={warmupRuns}
+                  disabled={isRunning}
+                  onChange={(e) => setWarmupRuns(Number(e.target.value))}
+                  className="font-mono"
+                >
+                  <option value={1}>1× warm-up</option>
+                  <option value={2}>2× warm-up</option>
+                  <option value={3}>3× warm-up</option>
+                </Select>
+              </div>
+            </div>
+
+            {errorMsg && (
+              <div
+                role="alert"
+                className="border-l-2 border-[#B91C1C] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]"
+              >
+                {errorMsg}
+              </div>
+            )}
+
+            {/* Progress & Primary Trigger */}
+            <div className="space-y-3 border-t border-[#DCDAD3] pt-4">
+              {isRunning && progress && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[#0E6B63]">
+                      {progress.statusMessage}
+                    </span>
+                    <span className="font-mono text-[#4B505B] tabular-nums">
+                      {progressPct}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden bg-[#EAE8E1]">
+                    <div
+                      className="h-full bg-[#163F9E] transition-all duration-200"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0B0D12]">
-                  <div
-                    className="h-full bg-indigo-500 transition-all duration-200"
-                    style={{ width: `${progressPct}%` }}
-                  />
+              )}
+
+              {!isRunning ? (
+                <Button
+                  variant="primary"
+                  onClick={handleRunBenchmark}
+                  className="w-full"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  {benchmarkSession ? 'Uji Ulang Benchmark' : 'Jalankan Benchmark'}
+                </Button>
+              ) : (
+                <Button
+                  variant="destructive"
+                  onClick={handleAbort}
+                  className="w-full"
+                >
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                  Hentikan Benchmark
+                </Button>
+              )}
+            </div>
+          </div>
+        </aside>
+
+        {/* Right Telemetry Stage */}
+        <div className="min-w-0 space-y-6 lg:col-span-8">
+          {benchmarkSession && benchmarkSession.rows.length > 0 ? (
+            <>
+              {/* Compact Session Summary Ledger */}
+              <div className="grid grid-cols-1 divide-y divide-[#DCDAD3] border-y border-[#DCDAD3] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                <div className="py-3 sm:pr-5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+                    Ukuran Maksimum
+                  </span>
+                  <p className="mt-1 font-display text-xl font-bold text-[#111214] tabular-nums">
+                    n = {largestRow?.inputSize}
+                  </p>
+                  <p className="font-mono text-[11px] text-[#4B505B]">
+                    Iter: {formatMs(largestRow?.iterativeTimeMs)}
+                  </p>
+                </div>
+
+                <div className="py-3 sm:px-5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+                    Batas Stack Rekursif
+                  </span>
+                  <p className="mt-1 font-display text-xl font-bold text-[#111214] tabular-nums">
+                    {stackLimitRow ? `n = ${stackLimitRow.inputSize}` : 'Aman'}
+                  </p>
+                  <p className="text-[11px] text-[#4B505B]">
+                    {stackLimitRow
+                      ? 'RangeError terdeteksi pada rekursi'
+                      : 'Semua ukuran selesai tanpa overflow'}
+                  </p>
+                </div>
+
+                <div className="py-3 sm:pl-5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+                    Validasi Kesetaraan
+                  </span>
+                  <p className="mt-1 font-display text-xl font-bold text-[#157347] tabular-nums">
+                    {
+                      benchmarkSession.rows.filter((r) => r.validationPassed)
+                        .length
+                    }
+                    /{benchmarkSession.rows.length} Lulus
+                  </p>
+                  <p className="text-[11px] text-[#4B505B]">
+                    Panjang &amp; subsequence terverifikasi
+                  </p>
                 </div>
               </div>
-            ) : (
-              <p className="text-xs text-slate-500">
-                Terpilih {selectedSizes.length} ukuran input:{' '}
-                <span className="font-mono text-slate-300">
-                  [{selectedSizes.join(', ')}]
-                </span>
-              </p>
-            )}
-          </div>
 
-          {!isRunning ? (
-            <button
-              type="button"
-              onClick={handleRunBenchmark}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-500"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              {benchmarkSession ? 'Uji Ulang Benchmark' : 'Jalankan Benchmark'}
-            </button>
+              <BenchmarkChart rows={benchmarkSession.rows} />
+              <BenchmarkTable session={benchmarkSession} />
+            </>
           ) : (
-            <button
-              type="button"
-              onClick={handleAbort}
-              className="inline-flex items-center gap-2 rounded-lg border border-rose-500/50 bg-rose-500/15 px-4 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/25"
-            >
-              <Square className="h-3.5 w-3.5 fill-current" />
-              Hentikan Benchmark
-            </button>
+            /* Informative Experimental Protocol Readiness (Replaces Dual Empty Cards) */
+            <div className="space-y-6 border border-[#DCDAD3] bg-white p-6">
+              <div className="border-b border-[#DCDAD3] pb-4">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#747A86]">
+                  Protokol Pengukuran Empiris
+                </span>
+                <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.02em] text-[#111214]">
+                  Siap Mengukur Skala Kompleksitas O(n × m)
+                </h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#4B505B]">
+                  Setiap ukuran input dijalankan terhadap pasangan sequence deterministik yang persis sama bagi kedua algoritma. Engine melakukan pemanasan JIT (warm-up), pergantian urutan eksekusi antar-trial, serta adaptive batching pada ukuran kecil agar pengukuran bebas dari bias timer.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="border-l-2 border-[#163F9E] pl-3.5">
+                  <p className="font-mono text-[11px] font-semibold text-[#163F9E]">
+                    01 · Random &amp; SNAP-Derived
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4B505B]">
+                    Menguji campuran 6 token aktivitas sosial atau urutan yang diturunkan dari derajat graf ego-Facebook.
+                  </p>
+                </div>
+                <div className="border-l-2 border-[#0E6B63] pl-3.5">
+                  <p className="font-mono text-[11px] font-semibold text-[#0E6B63]">
+                    02 · Identical vs Disjoint
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4B505B]">
+                    Memperlihatkan kontras tajam top-down memoization: O(n) pada sequence identik vs O(n×m) penuh plus risiko stack overflow pada sequence disjoint.
+                  </p>
+                </div>
+              </div>
+
+              <div className="border-t border-[#DCDAD3] pt-4 font-mono text-[11px] text-[#747A86]">
+                Pilih parameter di panel kiri lalu tekan{' '}
+                <strong className="text-[#111214]">Jalankan Benchmark</strong> untuk menghasilkan kurva grafik dan tabel pengukuran.
+              </div>
+            </div>
           )}
         </div>
-      </section>
-
-      {/* Chart & Table */}
-      <BenchmarkChart rows={benchmarkSession?.rows ?? []} />
-      <BenchmarkTable session={benchmarkSession} />
+      </div>
     </div>
   );
 }

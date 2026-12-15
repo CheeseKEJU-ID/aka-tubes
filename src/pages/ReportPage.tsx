@@ -12,7 +12,8 @@ import {
   Upload,
 } from 'lucide-react';
 import { BenchmarkChart } from '../components/benchmark/BenchmarkChart';
-import { Badge } from '../components/common/Badge';
+import { Button } from '../components/ui/Button';
+import { Input } from '../components/ui/Input';
 import { useAppContext } from '../context/AppContext';
 import { parseSnapEdges, triggerFileDownload } from '../data/csvParser';
 import {
@@ -20,6 +21,7 @@ import {
   SNAP_SAMPLE_EDGES,
   transformEdgesToActivitySequences,
 } from '../data/snapReference';
+import { cn } from '../lib/cn';
 import {
   formatMs,
   formatScenarioName,
@@ -128,116 +130,128 @@ export function ReportPage() {
   const empiricalSummary = buildEmpiricalSummaryText(benchmarkSession);
 
   return (
-    <div className="space-y-6">
-      {/* Tabs */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#242C3D] bg-[#161B26] p-3">
-        <div className="inline-flex rounded-lg border border-[#242C3D] bg-[#12161F] p-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab('casestudy')}
-            className={`inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              activeTab === 'casestudy'
-                ? 'bg-indigo-600 text-white'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Network className="h-3.5 w-3.5" />
-            Studi Kasus &amp; Dataset SNAP
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('report')}
-            className={`inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              activeTab === 'report'
-                ? 'bg-indigo-600 text-white'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <FileText className="h-3.5 w-3.5" />
-            Generator Laporan Tugas Besar
-          </button>
+    <div className="space-y-8">
+      {/* Masthead & Sub-Navigation */}
+      <header className="no-print flex flex-col justify-between gap-4 border-b border-[#111214] pb-5 lg:flex-row lg:items-end">
+        <div className="space-y-1">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#747A86]">
+            06 // Dokumentasi Studi Kasus &amp; Manuskrip Akademik
+          </span>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#111214] sm:text-3xl">
+            SNAP Case Study &amp; Report Builder
+          </h1>
+          <p className="max-w-2xl text-xs leading-relaxed text-[#4B505B]">
+            Referensi dataset Stanford SNAP ego-Facebook, transformator graf-ke-sequence terdokumentasi, dan penyusunan draf laporan siap cetak.
+          </p>
         </div>
 
-        {activeTab === 'report' && (
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex border border-[#D4D1C8] bg-[#EAE8E1] p-0.5">
             <button
               type="button"
-              onClick={handleDownloadMarkdown}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#242C3D] bg-[#12161F] px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-600"
+              onClick={() => setActiveTab('casestudy')}
+              className={cn(
+                'inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs transition-colors',
+                activeTab === 'casestudy'
+                  ? 'bg-[#111214] font-semibold text-white'
+                  : 'font-medium text-[#4B505B] hover:text-[#111214]'
+              )}
             >
-              <Download className="h-3.5 w-3.5 text-emerald-400" />
-              Unduh Laporan (.md)
+              <Network className="h-3.5 w-3.5" />
+              Studi Kasus &amp; SNAP
             </button>
             <button
               type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
+              onClick={() => setActiveTab('report')}
+              className={cn(
+                'inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs transition-colors',
+                activeTab === 'report'
+                  ? 'bg-[#111214] font-semibold text-white'
+                  : 'font-medium text-[#4B505B] hover:text-[#111214]'
+              )}
             >
-              <Printer className="h-3.5 w-3.5" />
-              Cetak / Simpan PDF
+              <FileText className="h-3.5 w-3.5" />
+              Draf Laporan
             </button>
           </div>
-        )}
-      </div>
+
+          {activeTab === 'report' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" size="sm" onClick={handleDownloadMarkdown}>
+                <Download className="h-3.5 w-3.5 text-[#157347]" />
+                Unduh (.md)
+              </Button>
+              <Button variant="primary" size="sm" onClick={() => window.print()}>
+                <Printer className="h-3.5 w-3.5" />
+                Cetak / PDF
+              </Button>
+            </div>
+          )}
+        </div>
+      </header>
 
       {activeTab === 'casestudy' ? (
-        <div className="space-y-6">
-          {/* Social Media Case Study Framing */}
-          <section className="rounded-xl border border-[#242C3D] bg-[#161B26] p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#242C3D] pb-3">
-              <h2 className="text-base font-semibold text-slate-100">
-                Studi Kasus Media Sosial &amp; Batasan Ilmiah LCS
+        <div className="space-y-10">
+          {/* § 1.1 Social Media Case Study Framing & Scientific Boundaries (Open Editorial Prose) */}
+          <section className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="min-w-0 space-y-2 lg:col-span-4">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#163F9E]">
+                § 1.1 · Ruang Lingkup Ilmiah
+              </span>
+              <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#111214]">
+                Batasan Analitik LCS pada Aktivitas Sosial
               </h2>
-              <Badge variant="indigo">Social Activity Pattern Analysis</Badge>
+              <p className="text-xs leading-relaxed text-[#4B505B]">
+                Pada platform media sosial, interaksi pengguna membentuk rangkaian kronologis{' '}
+                <code className="font-mono text-[#111214]">
+                  POST, LIKE, COMMENT, SHARE, FOLLOW, REACT
+                </code>
+                . LCS mengukur kesamaan urutan relatif tanpa menuntut kejadian bersebelahan.
+              </p>
             </div>
 
-            <p className="text-xs leading-relaxed text-slate-300">
-              Pada platform media sosial, aktivitas pengguna membentuk rangkaian kronologis berupa{' '}
-              <span className="font-mono text-indigo-300">
-                POST, LIKE, COMMENT, SHARE, FOLLOW, REACT
-              </span>
-              . Algoritma <strong>Longest Common Subsequence (LCS)</strong> mencari rangkaian aksi terpanjang yang muncul pada urutan relatif sama di dua pengguna tanpa mengharuskan aksi terjadi berturut-turut secara langsung.
-            </p>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
-                <h3 className="text-xs font-semibold text-emerald-300">
+            <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:col-span-8">
+              <div className="border-l-2 border-[#157347] pl-4">
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#157347]">
                   Kegunaan Analitik yang Valid
                 </h3>
-                <ul className="mt-2 space-y-1.5 text-xs text-slate-300">
+                <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#272A30]">
                   <li>• Membandingkan pola urutan aktivitas antar dua sesi pengguna.</li>
                   <li>• Menemukan kesamaan urutan interaksi (mis. pola eksplorasi konten).</li>
                   <li>• Mengukur kemiripan perilaku relatif berdasarkan token sequence yang tersedia.</li>
                 </ul>
               </div>
 
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-                <h3 className="text-xs font-semibold text-amber-300">
+              <div className="border-l-2 border-[#A16207] pl-4">
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#A16207]">
                   Batasan Ilmiah (Tidak Boleh Diklaim)
                 </h3>
-                <ul className="mt-2 space-y-1.5 text-xs text-slate-300">
+                <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#272A30]">
                   <li>
-                    • LCS <strong>tidak dapat membuktikan</strong> dua akun dimiliki oleh orang yang sama.
+                    • LCS <strong className="font-semibold text-[#111214]">tidak dapat membuktikan</strong> dua akun dimiliki oleh orang yang sama.
                   </li>
                   <li>
-                    • LCS <strong>tidak membuktikan</strong> adanya hubungan pertemanan atau kausalitas sosial antar akun.
+                    • LCS <strong className="font-semibold text-[#111214]">tidak membuktikan</strong> hubungan pertemanan atau kausalitas sosial antar akun.
                   </li>
                   <li>
-                    • Nilai kesamaan bergantung sepenuhnya pada representasi dan granularitas sequence input.
+                    • Nilai kesamaan bergantung sepenuhnya pada representasi dan granularitas input.
                   </li>
                 </ul>
               </div>
             </div>
           </section>
 
-          {/* Stanford SNAP Transparency & Reference */}
-          <section className="rounded-xl border border-[#242C3D] bg-[#161B26] p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#242C3D] pb-3">
-              <div>
-                <h2 className="text-base font-semibold text-slate-100">
-                  Dataset Referensi: {SNAP_FACEBOOK_METADATA.name}
+          {/* § 1.2 Stanford SNAP Reference & Transparency Ledger */}
+          <section className="space-y-5 border-t border-[#DCDAD3] pt-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-1">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#0E6B63]">
+                  § 1.2 · Dataset Referensi Akademik
+                </span>
+                <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#111214]">
+                  {SNAP_FACEBOOK_METADATA.name}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="text-xs text-[#4B505B]">
                   {SNAP_FACEBOOK_METADATA.citation}
                 </p>
               </div>
@@ -245,63 +259,73 @@ export function ReportPage() {
                 href={SNAP_FACEBOOK_METADATA.sourceUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-medium text-cyan-300 hover:bg-cyan-500/20"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[3px] border border-[#0E6B63] bg-white px-3 text-xs font-medium text-[#0E6B63] transition-colors hover:bg-[#EDF8F6]"
               >
                 Buka Stanford SNAP
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-lg border border-[#242C3D] bg-[#12161F] p-3">
-                <span className="text-[11px] text-slate-500">Total Nodes</span>
-                <p className="mt-0.5 font-mono text-sm font-semibold text-slate-100">
+            <div className="grid grid-cols-2 gap-px border-y border-[#DCDAD3] bg-[#DCDAD3] sm:grid-cols-4">
+              <div className="bg-[#F4F3EF] py-3.5 pr-4">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+                  Total Nodes
+                </span>
+                <p className="mt-1 font-display text-xl font-bold text-[#111214] tabular-nums">
                   {SNAP_FACEBOOK_METADATA.nodes.toLocaleString('id-ID')}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#242C3D] bg-[#12161F] p-3">
-                <span className="text-[11px] text-slate-500">Total Edges</span>
-                <p className="mt-0.5 font-mono text-sm font-semibold text-slate-100">
+              <div className="bg-[#F4F3EF] py-3.5 pl-4 sm:px-5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+                  Total Edges
+                </span>
+                <p className="mt-1 font-display text-xl font-bold text-[#111214] tabular-nums">
                   {SNAP_FACEBOOK_METADATA.edges.toLocaleString('id-ID')}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#242C3D] bg-[#12161F] p-3">
-                <span className="text-[11px] text-slate-500">Ego Networks</span>
-                <p className="mt-0.5 font-mono text-sm font-semibold text-slate-100">
+              <div className="bg-[#F4F3EF] py-3.5 pr-4 sm:px-5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+                  Ego Networks
+                </span>
+                <p className="mt-1 font-display text-xl font-bold text-[#111214] tabular-nums">
                   {SNAP_FACEBOOK_METADATA.egoNetworks}
                 </p>
               </div>
-              <div className="rounded-lg border border-[#242C3D] bg-[#12161F] p-3">
-                <span className="text-[11px] text-slate-500">Tipe Data Aktual</span>
-                <p className="mt-0.5 text-xs font-medium text-cyan-300">
+              <div className="bg-[#F4F3EF] py-3.5 pl-4 sm:pl-5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+                  Tipe Data Aktual
+                </span>
+                <p className="mt-1 font-mono text-xs font-semibold text-[#0E6B63]">
                   Graf Pertemanan (Edges)
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs text-amber-200">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+            <div className="flex items-start gap-3 border-l-2 border-[#A16207] bg-[#FEF9EC] p-4 text-xs text-[#78350F]">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#A16207]" />
               <div>
-                <p className="font-semibold">Pernyataan Transparansi Dataset</p>
-                <p className="mt-1 leading-relaxed text-amber-100/90">
+                <p className="font-semibold text-[#111214]">
+                  Pernyataan Transparansi Dataset
+                </p>
+                <p className="mt-1 leading-relaxed text-[#4B505B]">
                   {SNAP_FACEBOOK_METADATA.transparencyNotice}
                 </p>
               </div>
             </div>
           </section>
 
-          {/* Transparent Graph-to-Sequence Transformer */}
-          <section className="rounded-xl border border-[#242C3D] bg-[#161B26] p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#242C3D] pb-3">
+          {/* § 1.3 Graph-to-Sequence Transformer Workbench */}
+          <section className="border border-[#DCDAD3] border-t-2 border-t-[#111214] bg-white p-5 sm:p-6">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-[#DCDAD3] pb-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-slate-100">
-                    Transformer Topologi Edge-List SNAP → Sequence Eksperimen
-                  </h3>
-                  <Badge variant="cyan">Transformasi Graf Terdokumentasi</Badge>
-                </div>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Sumber graf aktif: <span className="text-slate-200">{edgeSourceLabel}</span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#0E6B63]">
+                  § 1.3 · Transformasi Graf Terdokumentasi
+                </span>
+                <h2 className="mt-0.5 font-display text-lg font-bold tracking-[-0.015em] text-[#111214]">
+                  Transformer Edge-List SNAP → Sequence Eksperimen
+                </h2>
+                <p className="text-xs text-[#4B505B]">
+                  Sumber graf aktif: <strong className="text-[#111214]">{edgeSourceLabel}</strong>
                 </p>
               </div>
 
@@ -313,18 +337,18 @@ export function ReportPage() {
                   onChange={handleSnapUpload}
                   className="hidden"
                 />
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => snapFileRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#242C3D] bg-[#12161F] px-3 py-1.5 text-xs text-slate-200 hover:border-slate-600"
                 >
-                  <Upload className="h-3.5 w-3.5 text-cyan-400" />
+                  <Upload className="h-3.5 w-3.5 text-[#0E6B63]" />
                   Unggah Edge List (.txt/.csv)
-                </button>
+                </Button>
                 <a
                   href="/samples/snap_facebook_ego_sample_edges.csv"
                   download="snap_facebook_ego_sample_edges.csv"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#242C3D] bg-[#12161F] px-2.5 py-1.5 text-xs text-slate-400 hover:text-slate-200"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[3px] border border-[#DCDAD3] bg-white px-2.5 text-xs text-[#4B505B] hover:border-[#111214] hover:text-[#111214]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Sample Edges
@@ -333,39 +357,42 @@ export function ReportPage() {
             </div>
 
             {snapError && (
-              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+              <div
+                role="alert"
+                className="mb-4 border-l-2 border-[#B91C1C] bg-[#FEF2F2] p-3 text-xs text-[#B91C1C]"
+              >
                 {snapError}
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">
+                <label className="mb-1 block text-xs font-semibold text-[#111214]">
                   Seed Node User A
                 </label>
-                <input
+                <Input
                   type="number"
                   value={seedA}
                   onChange={(e) => setSeedA(Number(e.target.value))}
-                  className="w-full rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-1.5 font-mono text-xs text-slate-200 outline-none focus:border-indigo-500"
+                  className="font-mono"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">
+                <label className="mb-1 block text-xs font-semibold text-[#111214]">
                   Seed Node User B
                 </label>
-                <input
+                <Input
                   type="number"
                   value={seedB}
                   onChange={(e) => setSeedB(Number(e.target.value))}
-                  className="w-full rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-1.5 font-mono text-xs text-slate-200 outline-none focus:border-indigo-500"
+                  className="font-mono"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">
+                <label className="mb-1 block text-xs font-semibold text-[#111214]">
                   Panjang Maksimum Walk
                 </label>
-                <input
+                <Input
                   type="number"
                   min={2}
                   max={50}
@@ -373,39 +400,47 @@ export function ReportPage() {
                   onChange={(e) =>
                     setMaxWalkLen(Math.max(2, Math.min(50, Number(e.target.value))))
                   }
-                  className="w-full rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-1.5 font-mono text-xs text-slate-200 outline-none focus:border-indigo-500"
+                  className="font-mono"
                 />
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#242C3D] bg-[#12161F] p-3.5 text-xs text-slate-400 space-y-2">
+            <div className="mt-4 space-y-3 border border-[#DCDAD3] bg-[#FAF9F6] p-4 text-xs text-[#4B505B]">
               <p>
-                <strong className="text-slate-200">Metode Transformasi:</strong>{' '}
-                <code className="text-cyan-300">{transformed.mappingFormula}</code> (
-                {transformed.nodeCount} node unik, {transformed.edgeCount} edge unik).
+                <strong className="text-[#111214]">Metode Transformasi:</strong>{' '}
+                <code className="font-mono text-[#0E6B63]">
+                  {transformed.mappingFormula}
+                </code>{' '}
+                ({transformed.nodeCount} node unik, {transformed.edgeCount} edge unik).
               </p>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-medium text-slate-300">Sequence A:</span>
+                  <span className="font-mono text-[11px] font-semibold text-[#163F9E]">
+                    SEQ A:
+                  </span>
                   {transformed.seqA.map((tok, i) => (
                     <span
                       key={`ta-${i}`}
-                      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${getTokenBadgeStyle(
-                        tok
-                      )}`}
+                      className={cn(
+                        'rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px]',
+                        getTokenBadgeStyle(tok)
+                      )}
                     >
                       {tok}
                     </span>
                   ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-medium text-slate-300">Sequence B:</span>
+                  <span className="font-mono text-[11px] font-semibold text-[#0E6B63]">
+                    SEQ B:
+                  </span>
                   {transformed.seqB.map((tok, i) => (
                     <span
                       key={`tb-${i}`}
-                      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${getTokenBadgeStyle(
-                        tok
-                      )}`}
+                      className={cn(
+                        'rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px]',
+                        getTokenBadgeStyle(tok)
+                      )}
                     >
                       {tok}
                     </span>
@@ -414,45 +449,45 @@ export function ReportPage() {
               </div>
             </div>
 
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={handleUseTransformedInAnalyzer}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
-              >
+            <div className="mt-4 flex justify-end">
+              <Button variant="primary" onClick={handleUseTransformedInAnalyzer}>
                 Analisis Sequence Transformasi Ini
                 <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              </Button>
             </div>
           </section>
         </div>
       ) : (
-        <div className="space-y-6">
-          {/* Editable Group Metadata (never fabricated) */}
-          <section className="no-print rounded-xl border border-[#242C3D] bg-[#161B26] p-5 space-y-4">
-            <h2 className="text-sm font-semibold text-slate-100">
-              Identitas Laporan &amp; Anggota Kelompok (Isi Sesuai Data Anda)
-            </h2>
+        <div className="space-y-8">
+          {/* Editable Group Metadata (no-print) */}
+          <section className="no-print space-y-4 border border-[#DCDAD3] bg-white p-5">
+            <div className="border-b border-[#DCDAD3] pb-3">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#747A86]">
+                Konfigurasi Penulis
+              </span>
+              <h2 className="mt-0.5 font-display text-base font-bold text-[#111214]">
+                Identitas Laporan &amp; Anggota Kelompok
+              </h2>
+            </div>
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="md:col-span-2">
-                <label className="mb-1 block text-xs text-slate-400">
+                <label className="mb-1 block text-xs font-semibold text-[#111214]">
                   Judul Laporan
                 </label>
-                <input
+                <Input
                   type="text"
                   value={reportGroupInfo.title}
                   onChange={(e) =>
                     setReportGroupInfo({ ...reportGroupInfo, title: e.target.value })
                   }
-                  className="w-full rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-2 text-xs text-slate-100 outline-none focus:border-indigo-500"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">
+                <label className="mb-1 block text-xs font-semibold text-[#111214]">
                   Mata Kuliah &amp; Tahun Akademik
                 </label>
-                <input
+                <Input
                   type="text"
                   value={`${reportGroupInfo.course} — ${reportGroupInfo.academicYear}`}
                   onChange={(e) =>
@@ -461,14 +496,13 @@ export function ReportPage() {
                       course: e.target.value,
                     })
                   }
-                  className="w-full rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-2 text-xs text-slate-100 outline-none focus:border-indigo-500"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">
+                <label className="mb-1 block text-xs font-semibold text-[#111214]">
                   Dosen Pengampu (Opsional)
                 </label>
-                <input
+                <Input
                   type="text"
                   value={reportGroupInfo.lecturer}
                   placeholder="Masukkan nama dosen pengampu..."
@@ -478,79 +512,75 @@ export function ReportPage() {
                       lecturer: e.target.value,
                     })
                   }
-                  className="w-full rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-2 text-xs text-slate-100 placeholder-slate-600 outline-none focus:border-indigo-500"
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 border-t border-[#DCDAD3] pt-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-300">
+                <span className="text-xs font-semibold text-[#111214]">
                   Anggota Kelompok
                 </span>
-                <button
-                  type="button"
-                  onClick={addMember}
-                  className="inline-flex items-center gap-1 rounded border border-[#242C3D] bg-[#12161F] px-2.5 py-1 text-xs text-slate-300 hover:border-slate-600"
-                >
+                <Button variant="outline" size="sm" onClick={addMember}>
                   <Plus className="h-3 w-3" />
                   Tambah Anggota
-                </button>
+                </Button>
               </div>
               {reportGroupInfo.members.map((member, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                  <input
+                  <Input
                     type="text"
                     value={member.name}
                     placeholder={`Nama Anggota ${idx + 1}`}
                     onChange={(e) => updateMember(idx, 'name', e.target.value)}
-                    className="flex-1 rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-1.5 text-xs text-slate-100 placeholder-slate-600 outline-none focus:border-indigo-500"
+                    className="flex-1"
                   />
-                  <input
+                  <Input
                     type="text"
                     value={member.nim}
                     placeholder="NIM"
                     onChange={(e) => updateMember(idx, 'nim', e.target.value)}
-                    className="w-36 rounded-lg border border-[#242C3D] bg-[#0B0D12] px-3 py-1.5 font-mono text-xs text-slate-100 placeholder-slate-600 outline-none focus:border-indigo-500"
+                    className="w-36 font-mono"
                   />
-                  <button
-                    type="button"
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => removeMember(idx)}
                     disabled={reportGroupInfo.members.length <= 1}
-                    className="rounded-lg border border-[#242C3D] bg-[#12161F] p-1.5 text-slate-400 hover:text-rose-300 disabled:opacity-40"
+                    className="h-9 w-9 p-0 text-[#4B505B] hover:text-[#B91C1C]"
                     aria-label="Hapus anggota"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* Structured Academic Report Preview (Print-ready) */}
-          <article className="print-surface space-y-6 rounded-xl border border-[#242C3D] bg-[#161B26] p-6 sm:p-8">
-            <header className="border-b border-[#242C3D] pb-5">
-              <p className="text-xs font-medium uppercase tracking-wider text-indigo-400">
-                {reportGroupInfo.course} • {reportGroupInfo.academicYear}
+          {/* Academic Manuscript Preview (Print-ready) */}
+          <article className="print-surface mx-auto max-w-4xl space-y-7 overflow-x-hidden border border-[#DCDAD3] bg-white p-5 sm:p-10">
+            <header className="border-b-2 border-[#111214] pb-6">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#163F9E]">
+                {reportGroupInfo.course} · {reportGroupInfo.academicYear}
               </p>
-              <h1 className="mt-1.5 text-xl font-bold text-slate-100">
+              <h1 className="mt-2 font-display text-2xl font-extrabold leading-tight tracking-[-0.025em] text-[#111214]">
                 {reportGroupInfo.title}
               </h1>
               {reportGroupInfo.lecturer && (
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1.5 text-xs text-[#4B505B]">
                   Dosen Pengampu: {reportGroupInfo.lecturer}
                 </p>
               )}
 
-              <div className="mt-4">
-                <p className="text-xs font-semibold text-slate-300">
-                  Anggota Kelompok:
+              <div className="mt-4 border-t border-[#DCDAD3] pt-3">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#747A86]">
+                  Disusun Oleh:
                 </p>
-                <ul className="mt-1 space-y-0.5 text-xs text-slate-400">
+                <ul className="mt-1.5 grid grid-cols-1 gap-1 text-xs text-[#111214] sm:grid-cols-2">
                   {reportGroupInfo.members.map((m, idx) => (
                     <li key={idx}>
                       {idx + 1}. {m.name.trim() || '[Nama Anggota Belum Diisi]'} —{' '}
-                      <span className="font-mono">
+                      <span className="font-mono text-[#4B505B]">
                         {m.nim.trim() || '[NIM Belum Diisi]'}
                       </span>
                     </li>
@@ -560,64 +590,70 @@ export function ReportPage() {
             </header>
 
             <section className="space-y-2">
-              <h2 className="text-sm font-semibold text-slate-100">
+              <h2 className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#111214]">
                 1. Deskripsi Studi Kasus &amp; Dataset
               </h2>
-              <p className="text-xs leading-relaxed text-slate-300">
-                Aplikasi <strong>LCS Social Sequence Analyzer</strong> membandingkan dua urutan aktivitas pengguna media sosial (token <code className="text-indigo-300">POST, LIKE, COMMENT, SHARE, FOLLOW, REACT</code>) untuk mencari pola interaksi terpanjang yang mempertahankan urutan relatifnya menggunakan Longest Common Subsequence. Sebagai referensi studi kasus jejaring sosial, sistem mengutip dataset <strong>{SNAP_FACEBOOK_METADATA.name}</strong> ({SNAP_FACEBOOK_METADATA.nodes.toLocaleString('id-ID')} nodes, {SNAP_FACEBOOK_METADATA.edges.toLocaleString('id-ID')} edges) yang berisi topologi graf pertemanan, bukan log riwayat aktivitas pengguna.
+              <p className="text-xs leading-[1.7] text-[#272A30]">
+                Aplikasi <strong>LCS Social Sequence Analyzer</strong> membandingkan dua urutan aktivitas pengguna media sosial (token <code className="font-mono text-[#163F9E]">POST, LIKE, COMMENT, SHARE, FOLLOW, REACT</code>) untuk mencari pola interaksi terpanjang yang mempertahankan urutan relatifnya menggunakan Longest Common Subsequence. Sebagai referensi studi kasus jejaring sosial, sistem mengutip dataset <strong>{SNAP_FACEBOOK_METADATA.name}</strong> ({SNAP_FACEBOOK_METADATA.nodes.toLocaleString('id-ID')} nodes, {SNAP_FACEBOOK_METADATA.edges.toLocaleString('id-ID')} edges) yang berisi topologi graf pertemanan, bukan log riwayat aktivitas pengguna.
               </p>
             </section>
 
-            <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <section className="grid grid-cols-1 gap-6 border-t border-[#DCDAD3] pt-6 lg:grid-cols-2">
               <div className="space-y-2">
-                <h2 className="text-sm font-semibold text-slate-100">
+                <h2 className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#111214]">
                   2. Algoritma Iteratif (Bottom-Up DP)
                 </h2>
-                <p className="text-xs text-slate-400">
-                  Time Complexity: <code className="text-indigo-300">O(n × m)</code> | Space Complexity: <code className="text-indigo-300">O(n × m)</code>
+                <p className="font-mono text-[11px] text-[#4B505B]">
+                  Time: <span className="text-[#163F9E]">O(n × m)</span> · Space:{' '}
+                  <span className="text-[#163F9E]">O(n × m)</span>
                 </p>
-                <pre className="overflow-x-auto rounded-lg border border-[#242C3D] bg-[#0B0D12] p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+                <pre className="overflow-x-auto border border-[#DCDAD3] bg-[#FAF9F6] p-3 font-mono text-[11px] leading-relaxed text-[#111214]">
                   {ITERATIVE_PSEUDOCODE}
                 </pre>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] leading-relaxed text-[#4B505B]">
                   Alur Flowchart: Inisialisasi DP[0..n][0..m] = 0 → Iterasi baris i=1..n, kolom j=1..m → Jika A[i]==B[j] isi diagonal+1, else max(atas, kiri) → Backtrack dari (n,m) hingga (0,0).
                 </p>
               </div>
 
               <div className="space-y-2">
-                <h2 className="text-sm font-semibold text-slate-100">
+                <h2 className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#111214]">
                   3. Algoritma Rekursif (Top-Down Memoization)
                 </h2>
-                <p className="text-xs text-slate-400">
-                  Time Complexity: <code className="text-cyan-300">O(n × m)</code> | Space: <code className="text-cyan-300">O(n × m) + Stack O(n + m)</code>
+                <p className="font-mono text-[11px] text-[#4B505B]">
+                  Time: <span className="text-[#0E6B63]">O(n × m)</span> · Space:{' '}
+                  <span className="text-[#0E6B63]">O(n × m) + Stack O(n + m)</span>
                 </p>
-                <pre className="overflow-x-auto rounded-lg border border-[#242C3D] bg-[#0B0D12] p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+                <pre className="overflow-x-auto border border-[#DCDAD3] bg-[#FAF9F6] p-3 font-mono text-[11px] leading-relaxed text-[#111214]">
                   {RECURSIVE_PSEUDOCODE}
                 </pre>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] leading-relaxed text-[#4B505B]">
                   Alur Flowchart: Cek Base Case (i==0 atau j==0) → Cek Cache memo[i][j] != -1 → Jika match 1+Solve(i-1,j-1), else max(Solve(i-1,j), Solve(i,j-1)) → Simpan cache &amp; kembalikan.
                 </p>
               </div>
             </section>
 
-            <section className="space-y-3">
-              <h2 className="text-sm font-semibold text-slate-100">
+            <section className="space-y-3 border-t border-[#DCDAD3] pt-6">
+              <h2 className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#111214]">
                 4. Hasil Pengujian Aktual &amp; Grafik Perbandingan
               </h2>
               {benchmarkSession && benchmarkSession.rows.length > 0 ? (
                 <div className="space-y-4">
-                  <p className="text-xs text-slate-400">
-                    Skenario: <strong className="text-slate-200">{formatScenarioName(benchmarkSession.scenario)}</strong> • Pengukuran: {formatTimestamp(benchmarkSession.timestamp)}
+                  <p className="font-mono text-[11px] text-[#4B505B]">
+                    Skenario:{' '}
+                    <strong className="text-[#111214]">
+                      {formatScenarioName(benchmarkSession.scenario)}
+                    </strong>{' '}
+                    · Pengukuran: {formatTimestamp(benchmarkSession.timestamp)}
                   </p>
                   <BenchmarkChart
                     rows={benchmarkSession.rows}
                     height={260}
                     readOnlyControls
                   />
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto border border-[#DCDAD3]">
                     <table className="w-full border-collapse text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#242C3D] bg-[#12161F] text-slate-400">
+                        <tr className="border-b border-[#111214] bg-[#FAF9F6] font-mono text-[10px] uppercase tracking-[0.1em] text-[#747A86]">
                           <th className="px-3 py-2">Input Size</th>
                           <th className="px-3 py-2 text-right">Iterative (ms)</th>
                           <th className="px-3 py-2 text-right">Recursive (ms)</th>
@@ -625,22 +661,22 @@ export function ReportPage() {
                           <th className="px-3 py-2 text-right">LCS Rec</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#242C3D] font-mono tabular-nums">
+                      <tbody className="divide-y divide-[#DCDAD3] font-mono tabular-nums">
                         {benchmarkSession.rows.map((r) => (
                           <tr key={r.id}>
-                            <td className="px-3 py-1.5 text-slate-200">{r.inputSize}</td>
-                            <td className="px-3 py-1.5 text-right text-slate-200">
+                            <td className="px-3 py-1.5 text-[#111214]">{r.inputSize}</td>
+                            <td className="px-3 py-1.5 text-right text-[#111214]">
                               {formatMs(r.iterativeTimeMs)}
                             </td>
-                            <td className="px-3 py-1.5 text-right text-slate-200">
+                            <td className="px-3 py-1.5 text-right text-[#111214]">
                               {r.recursiveTimeMs !== null
                                 ? formatMs(r.recursiveTimeMs)
                                 : 'Stack Error'}
                             </td>
-                            <td className="px-3 py-1.5 text-right text-slate-300">
+                            <td className="px-3 py-1.5 text-right text-[#4B505B]">
                               {r.iterativeLCSLength}
                             </td>
-                            <td className="px-3 py-1.5 text-right text-slate-300">
+                            <td className="px-3 py-1.5 text-right text-[#4B505B]">
                               {r.recursiveLCSLength ?? '—'}
                             </td>
                           </tr>
@@ -650,28 +686,28 @@ export function ReportPage() {
                   </div>
                 </div>
               ) : (
-                <p className="rounded-lg border border-dashed border-[#242C3D] p-4 text-xs text-slate-400">
-                  Belum ada hasil benchmark aktual yang dijalankan. Jalankan pengujian pada halaman Benchmark &amp; Grafik agar tabel dan grafik eksperimen terisi otomatis di laporan ini.
+                <p className="border border-dashed border-[#D4D1C8] bg-[#FAF9F6] p-4 text-xs text-[#4B505B]">
+                  Belum ada hasil benchmark aktual yang dijalankan. Jalankan pengujian pada halaman Benchmark Lab agar tabel dan grafik eksperimen terisi otomatis di laporan ini.
                 </p>
               )}
             </section>
 
-            <section className="space-y-2">
-              <h2 className="text-sm font-semibold text-slate-100">
+            <section className="space-y-2 border-t border-[#DCDAD3] pt-6">
+              <h2 className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#111214]">
                 5. Analisis Perbandingan &amp; Kesimpulan
               </h2>
-              <ul className="space-y-1 text-xs leading-relaxed text-slate-300">
+              <ul className="space-y-1.5 text-xs leading-[1.7] text-[#272A30]">
                 {empiricalSummary.details.map((d, i) => (
                   <li key={i}>• {d}</li>
                 ))}
               </ul>
             </section>
 
-            <section className="space-y-1.5 border-t border-[#242C3D] pt-4">
-              <h2 className="text-sm font-semibold text-slate-100">
+            <section className="space-y-2 border-t-2 border-[#111214] pt-5">
+              <h2 className="font-display text-sm font-bold uppercase tracking-[0.04em] text-[#111214]">
                 6. Referensi
               </h2>
-              <ol className="list-decimal space-y-1 pl-4 text-xs text-slate-400">
+              <ol className="list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-[#4B505B]">
                 <li>
                   Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022).{' '}
                   <em>Introduction to Algorithms</em> (4th ed.). MIT Press. Chapter 14: Dynamic Programming.
@@ -679,7 +715,9 @@ export function ReportPage() {
                 <li>
                   McAuley, J., &amp; Leskovec, J. (2012).{' '}
                   <em>Learning to Discover Social Circles in Ego Networks</em>. NIPS. Stanford SNAP:{' '}
-                  <span className="text-cyan-300">{SNAP_FACEBOOK_METADATA.sourceUrl}</span>
+                  <span className="font-mono text-[#0E6B63]">
+                    {SNAP_FACEBOOK_METADATA.sourceUrl}
+                  </span>
                 </li>
                 <li>
                   Hirschberg, D. S. (1975). A linear space algorithm for computing maximal common subsequences.{' '}
